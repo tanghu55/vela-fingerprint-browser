@@ -272,6 +272,19 @@ try {
   await waitFor(async () => !(await mainPage.evaluate(() => window.vela.bootstrap())).runningIds.includes(eu.id), 'EU window closed state', 10000, 200);
   ok('closing a browser window updates running environments and activity log');
 
+  // ---- close all remaining environments through the dashboard control + confirm dialog ----
+  const remainingRunning = (await mainPage.evaluate(() => window.vela.bootstrap())).runningIds.length;
+  assert.ok(remainingRunning >= 2, 'expected multiple running environments before close-all');
+  await mainPage.getByRole('button', { name: '全部关闭' }).first().click();
+  const confirmDialog = mainPage.getByRole('dialog');
+  await confirmDialog.waitFor({ state: 'visible', timeout: 5000 });
+  assert.ok((await confirmDialog.innerText()).includes('关闭全部运行环境'));
+  await confirmDialog.getByRole('button', { name: '全部关闭' }).click();
+  await waitFor(async () => (await mainPage.evaluate(() => window.vela.bootstrap())).runningIds.length === 0, 'close-all running environments', 15000, 200);
+  const afterCloseAll = await mainPage.evaluate(() => window.vela.bootstrap());
+  assert.ok(afterCloseAll.activities.some((a) => a.message.includes('关闭全部运行中的环境')));
+  ok('close-all control closes every running environment after confirmation');
+
   console.log('\n✓ E2E passed: ' + passed + ' checks');
 } catch (error) {
   console.error('\n✗ E2E failed:', error && error.stack ? error.stack : error);

@@ -330,6 +330,11 @@ export class Store {
     return found ? clone(found) : undefined;
   }
 
+  /** Internal read-only lookup for hot paths (webRequest hooks). Callers must never mutate the result. */
+  peekProfile(id: string): FingerprintProfile | undefined {
+    return this.profiles.find((p) => p.id === id);
+  }
+
   saveProfile(input: ProfileInput): FingerprintProfile {
     const existing = input.id ? this.profiles.find((p) => p.id === input.id) : undefined;
     const now = new Date().toISOString();

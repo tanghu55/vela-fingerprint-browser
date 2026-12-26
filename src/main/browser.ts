@@ -170,10 +170,26 @@ export class BrowserManager {
   private installSessionHooks(ses: Session, profileId: string): void {
     if (hookedSessions.has(ses)) return;
     hookedSessions.add(ses);
+    // Per-session request config cache: avoids cloning the profile and rebuilding Client Hints
+    // for every subresource request. It refreshes whenever the profile is saved (updatedAt changes).
+    const requestCache: { updatedAt: string; blockTrackers: boolean; dnt: boolean; headers: Record<string, string> } = {
+      updatedAt: '', blockTrackers: true, dnt: false, headers: {}
+    };
+    const getRequestConfig = () => {
+      const profile = this.store.peekProfile(profileId);
+      if (!profile) return null;
+      if (requestCache.updatedAt !== profile.updatedAt || !requestCache.headers['User-Agent']) {
+        requestCache.updatedAt = profile.updatedAt;
+        requestCache.blockTrackers = profile.fingerprint.blockTrackers;
+        requestCache.dnt = profile.fingerprint.doNotTrack;
+        requestCache.headers = buildClientHintHeaders(profile);
+      }
+      return requestCache;
+    };
     ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
-      const profile = this.store.getProfile(profileId);
+      const config = getRequestConfig();
       const ctx = this.findContextByProfile(profileId);
-      if (profile && profile.fingerprint.blockTrackers && ctx && this.isTrackerUrl(details.url)) {
+      if (config && config.blockTrackers && ctx && this.isTrackerUrl(details.url)) {
         ctx.blockedCount++;
         this.queueEmit(ctx);
         callback({ cancel: true });
@@ -182,22 +198,21 @@ export class BrowserManager {
       callback({});
     });
     ses.webRequest.onBeforeSendHeaders({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
-      const profile = this.store.getProfile(profileId);
-      if (!profile) { callback({ requestHeaders: details.requestHeaders }); return; }
+      const config = getRequestConfig();
+      if (!config) { callback({ requestHeaders: details.requestHeaders }); return; }
       const headers: Record<string, string | string[]> = { ...details.requestHeaders };
-      const wanted = buildClientHintHeaders(profile);
-      for (const [name, value] of Object.entries(wanted)) this.setHeader(headers, name, value);
-      if (!profile.fingerprint.doNotTrack) this.deleteHeader(headers, 'DNT');
+      for (const [name, value] of Object.entries(config.headers)) this.setHeader(headers, name, value);
+      if (!config.dnt) this.deleteHeader(headers, 'DNT');
       callback({ requestHeaders: headers });
     });
     ses.setPermissionRequestHandler((_wc, permission, callback) => {
-      const profile = this.store.getProfile(profileId);
+      const profile = this.store.peekProfile(profileId);
       if (permission === 'geolocation') { callback(Boolean(profile && profile.fingerprint.geoEnabled)); return; }
       if (permission === 'fullscreen' || permission === 'clipboard-sanitized-write' || permission === 'pointerLock') { callback(true); return; }
       callback(false);
     });
     ses.setPermissionCheckHandler((_wc, permission) => {
-      const profile = this.store.getProfile(profileId);
+      const profile = this.store.peekProfile(profileId);
       if (permission === 'geolocation') return Boolean(profile && profile.fingerprint.geoEnabled);
       return permission === 'fullscreen' || permission === 'clipboard-sanitized-write' || permission === 'pointerLock';
     });
@@ -511,7 +526,7 @@ export class BrowserManager {
           // keep Node and Electron privileged modules out of the page's reach.
           preload: preloadPath,
           contextIsolation: false, sandbox: true, nodeIntegration: false, webSecurity: true,
-          allowRunningInsecureContent: false, spellcheck: false, safeDialogs: true, backgroundThrottling: false
+          allowRunningInsecureContent: false, spellcheck: false, safeDialogs: true
         }
       }),
       title: '新标签页', url: '', displayUrl: '', loading: true, isNewTab: false, isDiagnostic: false,
@@ -562,7 +577,7 @@ export class BrowserManager {
         titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 16 }, show: false,
         webPreferences: {
           preload: this.preloadFile('preload-chrome.cjs'), contextIsolation: true, sandbox: true,
-          nodeIntegration: false, spellcheck: false, backgroundThrottling: false
+          nodeIntegration: false, spellcheck: false
         }
       });
       ctx = {
@@ -583,11 +598,11 @@ export class BrowserManager {
         return { action: 'deny' };
       });
       const targets = options.diagnostic ? ['__diagnostic__'] : (profile.startupUrls.length ? profile.startupUrls.slice(0, 8) : ['__newtab__']);
-      for (let i = 0; i < targets.length; i++) {
-        await this.createTab(ctx, targets[i], { activate: i === 0, focus: false });
-      }
-      debug('launch: tabs created');
-      await win.loadFile(this.rendererFile('browser.html'));
+      // createTab registers each tab synchronously before awaiting its first load, so chrome init
+      // always sees the full tab list while both the shell and the first pages load in parallel.
+      const bootCtx = ctx;
+      const tabPromises = targets.map((target, index) => this.createTab(bootCtx, target, { activate: index === 0, focus: false }));
+      await Promise.all([win.loadFile(this.rendererFile('browser.html')), ...tabPromises]);
       debug('launch: chrome loaded');
       if (!ctx.activeTabId && ctx.tabs[0]) this.activateTabSync(ctx, ctx.tabs[0].id);
       this.layout(ctx);
@@ -631,6 +646,12 @@ export class BrowserManager {
       try { ctx.win.close(); } catch { finish(); }
       setTimeout(finish, 1500);
     });
+  }
+
+  async closeAll(): Promise<number> {
+    const ids = this.getRunningIds();
+    await Promise.all(ids.map((id) => this.closeProfileWindow(id)));
+    return ids.length;
   }
 
   private handleShortcut(ctx: BrowserContext, input: Electron.Input): boolean {

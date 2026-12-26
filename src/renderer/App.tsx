@@ -68,10 +68,10 @@ function AppShell() {
             <motion.div
               key={page}
               className="app-page"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -3, transition: { duration: 0.055, ease: 'easeIn' } }}
+              transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
             >
               {pageContent}
             </motion.div>

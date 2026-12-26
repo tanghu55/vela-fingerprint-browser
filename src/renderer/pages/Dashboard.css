@@ -32,9 +32,9 @@
   mask-image: radial-gradient(72% 130% at 86% 42%, #000 8%, transparent 72%);
   opacity: 0.62;
 }
-.hero__aurora { position: absolute; z-index: 0; border-radius: 50%; filter: blur(46px); pointer-events: none; }
-.hero__aurora--one { width: 250px; height: 250px; right: -38px; top: -132px; background: rgba(68, 215, 196, 0.24); animation: hero-aurora-one 15s ease-in-out infinite alternate; }
-.hero__aurora--two { width: 230px; height: 230px; right: 128px; bottom: -154px; background: rgba(139, 124, 246, 0.3); animation: hero-aurora-two 18s ease-in-out -5s infinite alternate; }
+.hero__aurora { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; }
+.hero__aurora--one { width: 360px; height: 360px; right: -94px; top: -194px; background: radial-gradient(circle, rgba(68, 215, 196, 0.27) 0%, rgba(68, 215, 196, 0.11) 38%, rgba(68, 215, 196, 0) 70%); animation: hero-aurora-one 15s ease-in-out infinite alternate; }
+.hero__aurora--two { width: 340px; height: 340px; right: 76px; bottom: -192px; background: radial-gradient(circle, rgba(139, 124, 246, 0.32) 0%, rgba(139, 124, 246, 0.12) 40%, rgba(139, 124, 246, 0) 70%); animation: hero-aurora-two 18s ease-in-out -5s infinite alternate; }
 .hero__content { position: relative; z-index: 2; max-width: calc(100% - 306px); min-width: 0; }
 .hero__greeting {
   display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
@@ -57,15 +57,17 @@
 .hero .ui-btn--lg { height: 42px; padding: 0 18px; font-size: 13.5px; border-radius: 12px; }
 .hero .ui-btn--primary { background: #b9f36b; color: #0c1405; box-shadow: 0 12px 28px -10px rgba(185, 243, 107, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.34); }
 .hero .ui-btn--primary:hover:not(:disabled) { background: #cbff82; }
-.hero .hero__secondary { background: rgba(255, 255, 255, 0.065); border-color: rgba(255, 255, 255, 0.14); color: #f1f5ec; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hero .hero__secondary { background: rgba(255, 255, 255, 0.075); border-color: rgba(255, 255, 255, 0.14); color: #f1f5ec; }
 .hero .hero__secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.24); color: #fff; transform: translateY(-1px); }
 .hero .hero__secondary svg { transition: transform 0.2s var(--ease-out); }
 .hero .hero__secondary:hover svg { transform: translateX(2px); }
+.hero__actions .ui-btn--ghost { color: rgba(241, 246, 251, 0.72); }
+.hero__actions .ui-btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
 
 /* Identity orbit art */
 .hero__visual { position: absolute; z-index: 1; top: 0; right: 14px; width: 292px; height: 100%; pointer-events: none; }
 .orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.orbit__halo { position: absolute; left: -76px; top: -76px; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle, rgba(185, 243, 107, 0.27), rgba(68, 215, 196, 0.1) 45%, transparent 72%); filter: blur(6px); }
+.orbit__halo { position: absolute; left: -76px; top: -76px; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle, rgba(185, 243, 107, 0.27), rgba(68, 215, 196, 0.1) 45%, transparent 72%); }
 .orbit__ring { position: absolute; left: 0; top: 0; border-radius: 50%; }
 .orbit__ring--a {
   width: 242px; height: 100px; margin-left: -121px; margin-top: -50px;
@@ -98,7 +100,6 @@
   background: linear-gradient(150deg, rgba(29, 42, 64, 0.94), rgba(10, 16, 27, 0.97));
   border: 1px solid rgba(185, 243, 107, 0.28);
   box-shadow: 0 20px 46px -14px rgba(0, 0, 0, 0.7), 0 0 38px -6px rgba(185, 243, 107, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
 }
 .orbit__core-ring { position: absolute; inset: -9px; border-radius: 50%; border: 1px dashed rgba(185, 243, 107, 0.24); animation: orbit-spin 26s linear infinite reverse; }
 .orbit-tag {
@@ -109,7 +110,6 @@
   background: rgba(9, 15, 25, 0.66);
   border: 1px solid rgba(255, 255, 255, 0.125);
   box-shadow: 0 9px 22px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   white-space: nowrap;
   animation: orbit-float var(--float-dur, 6.5s) ease-in-out var(--float-delay, -2s) infinite alternate;
 }
@@ -126,9 +126,8 @@
   position: relative; min-width: 0;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.075);
-  background: linear-gradient(165deg, rgba(21, 30, 46, 0.74) 0%, rgba(13, 19, 30, 0.64) 100%);
+  background: linear-gradient(165deg, rgba(21, 30, 46, 0.84) 0%, rgba(13, 19, 30, 0.76) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 20px 44px -30px rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(22px) saturate(120%); -webkit-backdrop-filter: blur(22px) saturate(120%);
 }
 [data-theme='light'] .stat-card, [data-theme='light'] .dash-card {
   border-color: var(--border);
@@ -138,8 +137,8 @@
 }
 .stat-card { overflow: hidden; padding: 13px 15px 12px; transition: transform 0.22s var(--ease-out), border-color 0.22s ease, box-shadow 0.22s ease; }
 .stat-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
-.stat-card__aura { position: absolute; right: -42px; top: -54px; width: 112px; height: 112px; border-radius: 50%; background: var(--stat-color); opacity: 0.085; filter: blur(26px); pointer-events: none; transition: opacity 0.25s ease; }
-.stat-card:hover .stat-card__aura { opacity: 0.16; }
+.stat-card__aura { position: absolute; right: -52px; top: -64px; width: 142px; height: 142px; border-radius: 50%; background: radial-gradient(circle, var(--stat-color) 0%, transparent 70%); opacity: 0.12; pointer-events: none; transition: opacity 0.25s ease; }
+.stat-card:hover .stat-card__aura { opacity: 0.22; }
 .stat-card__top { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; min-width: 0; }
 .stat-card__icon {
   width: 27px; height: 27px; border-radius: 9px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;

@@ -276,7 +276,11 @@ const SCRIPT_TEMPLATE = String.raw`(() => {
         if (!data || !data.length) return data;
         const pixels = data.length >> 2;
         if (pixels > 6000000) return data;
-        for (let p = 0; p < pixels; p++) {
+        // Cap noise work on very large canvases so page rendering stays responsive while the
+        // fingerprint still changes across ~120k pixels. Small canvases keep per-pixel noise.
+        const step = pixels > 120000 ? Math.ceil(pixels / 120000) : 1;
+        const start = step > 1 ? (cfg.seed % step) : 0;
+        for (let p = start; p < pixels; p += step) {
           const i = p << 2;
           if (data[i + 3] === 0) continue;
           const h = mix((p + 1) ^ cfg.seed ^ ((width || 0) * 31) ^ ((height || 0) * 17));
@@ -335,7 +339,9 @@ const SCRIPT_TEMPLATE = String.raw`(() => {
         if (!data || !data.length) return;
         const pixels = data.length >> 2;
         if (pixels > 6000000) return;
-        for (let p = 0; p < pixels; p++) {
+        const step = pixels > 120000 ? Math.ceil(pixels / 120000) : 1;
+        const start = step > 1 ? (cfg.seed % step) : 0;
+        for (let p = start; p < pixels; p += step) {
           const i = p << 2;
           const h = mix((p + 1) ^ cfg.seed ^ ((width || 0) * 31) ^ ((height || 0) * 17));
           if ((h & 7) === 0) continue;

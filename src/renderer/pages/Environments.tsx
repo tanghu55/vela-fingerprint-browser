@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AppWindow, Check, Clock3, Copy, Eraser, Globe2, Laptop, Layers, LayoutGrid, List,
-  Loader2, Minus, Monitor, MoreHorizontal, Network, Play, Plus, RefreshCw, Search, ShieldCheck,
+  Loader2, Minus, Monitor, MoreHorizontal, Network, Play, Plus, Power, RefreshCw, Search, ShieldCheck,
   SquarePen, Terminal, Trash2, X
 } from 'lucide-react';
 import type { FingerprintProfile, OsPlatform } from '../../shared/types';
@@ -116,6 +116,7 @@ export function EnvironmentsPage() {
   const [busy, setBusy] = useState<Partial<Record<string, BusyKind>>>({});
   const [batch, setBatch] = useState<BatchState>({ active: false, done: 0, total: 0, current: null });
   const [batchDeleting, setBatchDeleting] = useState(false);
+  const [closingAll, setClosingAll] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const runningSet = useMemo(() => new Set(data.runningIds), [data.runningIds]);
@@ -260,6 +261,26 @@ export function EnvironmentsPage() {
       toast(errorText(error, diagnostic ? '环境自检启动失败' : '环境启动失败，请稍后重试'), 'error');
     } finally {
       setBusyFor(profile.id, null);
+    }
+  };
+
+  const handleCloseAll = async () => {
+    if (closingAll || runningCount === 0) return;
+    const confirmed = await confirm({
+      title: '关闭全部运行环境',
+      message: `将同时关闭当前 ${runningCount} 个正在运行的浏览窗口，网页中未保存的内容可能丢失。各环境的 Cookie 与登录状态会继续保留。`,
+      confirmLabel: '全部关闭',
+      tone: 'danger'
+    });
+    if (!confirmed) return;
+    setClosingAll(true);
+    try {
+      const result = await window.vela.profiles.closeAll();
+      toast(result.closed > 0 ? `已关闭 ${result.closed} 个运行环境` : '没有需要关闭的环境', 'success');
+    } catch (error) {
+      toast(errorText(error, '关闭全部环境失败，请稍后重试'), 'error');
+    } finally {
+      setClosingAll(false);
     }
   };
 
@@ -424,6 +445,11 @@ export function EnvironmentsPage() {
           </div>
           <div className="env-head__actions">
             {runningCount > 0 && <span className="env-head__runtime"><i aria-hidden="true" />{runningCount} 个运行中</span>}
+            {runningCount > 0 && (
+              <Button variant="secondary" size="lg" icon={<Power size={15} />} loading={closingAll} onClick={() => { void handleCloseAll(); }}>
+                全部关闭
+              </Button>
+            )}
             <Button variant="primary" size="lg" icon={<Plus />} onClick={() => openEnvEditor(null)}>导入/新建环境</Button>
           </div>
         </header>
@@ -529,9 +555,9 @@ export function EnvironmentsPage() {
                       key={profile.id}
                       className={cx('env-card', selected && 'is-selected', running && 'is-running')}
                       style={{ ['--env-via' as string]: colors.via, ['--env-from' as string]: colors.from } as CSSProperties}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 7 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.24, delay: Math.min(index * 0.028, 0.18), ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.16, delay: Math.min(index * 0.016, 0.064), ease: [0.22, 1, 0.36, 1] }}
                       aria-label={`${profile.name || '未命名环境'} 环境卡片`}
                     >
                       <div className="env-card__top">

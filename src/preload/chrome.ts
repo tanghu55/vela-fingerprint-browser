@@ -19,6 +19,7 @@ const bridge: VelaBridge = {
     remove: (id) => invoke('profiles:remove', id),
     clone: (id) => invoke('profiles:clone', id),
     launch: (id, options) => invoke('profiles:launch', id, options),
+    closeAll: () => invoke('profiles:closeAll'),
     clearData: (id) => invoke('profiles:clearData', id)
   },
   proxies: {

@@ -180,6 +180,12 @@ function registerIpc(): void {
     broadcastData();
     return result;
   });
+  ipcMain.handle('profiles:closeAll', async () => {
+    const closed = await manager.closeAll();
+    if (closed > 0) store.addActivity('close', '已关闭全部运行中的环境', '共关闭 ' + closed + ' 个浏览窗口');
+    broadcastData();
+    return { closed };
+  });
   ipcMain.handle('profiles:clearData', async (_event, id: string) => {
     await manager.clearBrowsingData(id);
     broadcastData();

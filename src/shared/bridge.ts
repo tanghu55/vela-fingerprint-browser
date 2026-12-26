@@ -13,6 +13,7 @@ export interface VelaBridge {
     remove(id: string): Promise<void>;
     clone(id: string): Promise<FingerprintProfile>;
     launch(id: string, options?: { diagnostic?: boolean }): Promise<{ ok: boolean; error?: string }>;
+    closeAll(): Promise<{ closed: number }>;
     clearData(id: string): Promise<void>;
   };
   proxies: {

@@ -216,9 +216,8 @@ body { overflow: hidden; background: var(--bg); }
 .tab-add:hover { background: var(--chrome-hover); color: var(--text); }
 .tab-add:active { transform: scale(0.9); background: var(--chrome-active); }
 
-/* 空白区域由 JS 拖动（window.moveTo）并保留真实双击事件；原生 drag 会吞掉双击并触发系统缩放。
-   红绿灯所在的左侧留白仍由 .chrome__top 的原生 -webkit-app-region: drag 负责。 */
-.chrome__blank { flex: 1 1 auto; align-self: stretch; min-width: 8px; -webkit-app-region: no-drag; touch-action: none; cursor: default; }
+/* 空白区域使用 Chromium 原生拖拽，窗口跟随指针更顺滑；双击空白遵循 macOS 的窗口缩放系统偏好。 */
+.chrome__blank { flex: 1 1 auto; align-self: stretch; min-width: 8px; -webkit-app-region: drag; cursor: default; }
 
 .env-chip {
   -webkit-app-region: no-drag;
@@ -502,8 +501,6 @@ body { overflow: hidden; background: var(--bg); }
     var(--err-chip-bg);
   border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
   box-shadow: 0 26px 60px -26px color-mix(in srgb, var(--danger) 62%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   animation: vela-float 6.5s ease-in-out infinite;
 }
 .error__orb::before {
@@ -581,8 +578,6 @@ body { overflow: hidden; background: var(--bg); }
   font-size: 12px;
   line-height: 1.5;
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .error__url svg { flex: 0 0 auto; color: var(--text-3); }
 .error__url span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

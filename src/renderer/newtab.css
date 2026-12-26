@@ -19,10 +19,10 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   --accent-ink: #0c1405;
   --accent-text: #b9f36b;
   --success: #66e3a4;
-  --pill-bg: rgba(255, 255, 255, 0.06);
+  --pill-bg: rgba(255, 255, 255, 0.075);
   --pill-border: rgba(255, 255, 255, 0.105);
   --pill-highlight: rgba(255, 255, 255, 0.09);
-  --search-bg: rgba(255, 255, 255, 0.064);
+  --search-bg: rgba(255, 255, 255, 0.078);
   --search-bg-focus: rgba(15, 21, 33, 0.86);
   --search-border: rgba(255, 255, 255, 0.118);
   --search-border-hover: rgba(255, 255, 255, 0.19);
@@ -35,7 +35,7 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   --menu-bg: rgba(15, 20, 31, 0.92);
   --menu-border: rgba(255, 255, 255, 0.115);
   --menu-shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.78), 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --card-bg: rgba(255, 255, 255, 0.044);
+  --card-bg: rgba(255, 255, 255, 0.058);
   --card-border: rgba(255, 255, 255, 0.082);
   --card-hover-bg: rgba(255, 255, 255, 0.08);
   --card-hover-border: rgba(255, 255, 255, 0.17);
@@ -106,7 +106,6 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
 .nt__aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(74px);
   will-change: transform;
   pointer-events: none;
 }
@@ -116,7 +115,7 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   left: -17%;
   top: -36%;
   opacity: 0.46;
-  background: radial-gradient(circle at 52% 52%, rgba(185, 243, 107, 0.6) 0%, rgba(68, 215, 196, 0.36) 34%, rgba(68, 215, 196, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(185, 243, 107, 0.56) 0%, rgba(68, 215, 196, 0.32) 44%, rgba(68, 215, 196, 0) 100%);
   animation: nt-drift-a 24s ease-in-out infinite alternate;
 }
 .nt__aurora--b {
@@ -125,7 +124,7 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   right: -15%;
   top: -40%;
   opacity: 0.52;
-  background: radial-gradient(circle at 50% 50%, rgba(139, 124, 246, 0.62) 0%, rgba(91, 140, 255, 0.34) 36%, rgba(91, 140, 255, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(139, 124, 246, 0.56) 0%, rgba(91, 140, 255, 0.3) 44%, rgba(91, 140, 255, 0) 100%);
   animation: nt-drift-b 28s ease-in-out infinite alternate;
 }
 .nt__aurora--c {
@@ -134,22 +133,21 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   left: 20%;
   bottom: -48%;
   opacity: 0.34;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 122, 182, 0.36) 0%, rgba(68, 215, 196, 0.22) 38%, rgba(68, 215, 196, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(255, 122, 182, 0.34) 0%, rgba(68, 215, 196, 0.2) 46%, rgba(68, 215, 196, 0) 100%);
   animation: nt-drift-c 32s ease-in-out infinite alternate;
 }
 
-[data-theme='light'] .nt__aurora { filter: blur(88px); }
 [data-theme='light'] .nt__aurora--a {
   opacity: 0.6;
-  background: radial-gradient(circle at 52% 52%, rgba(158, 226, 98, 0.58) 0%, rgba(68, 215, 196, 0.34) 36%, rgba(68, 215, 196, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(158, 226, 98, 0.56) 0%, rgba(68, 215, 196, 0.32) 44%, rgba(68, 215, 196, 0) 100%);
 }
 [data-theme='light'] .nt__aurora--b {
   opacity: 0.5;
-  background: radial-gradient(circle at 50% 50%, rgba(139, 124, 246, 0.4) 0%, rgba(91, 140, 255, 0.24) 36%, rgba(91, 140, 255, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(139, 124, 246, 0.38) 0%, rgba(91, 140, 255, 0.22) 44%, rgba(91, 140, 255, 0) 100%);
 }
 [data-theme='light'] .nt__aurora--c {
   opacity: 0.55;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 146, 192, 0.36) 0%, rgba(68, 215, 196, 0.2) 40%, rgba(68, 215, 196, 0) 70%);
+  background: radial-gradient(closest-side at 50% 50%, rgba(255, 146, 192, 0.34) 0%, rgba(68, 215, 196, 0.18) 46%, rgba(68, 215, 196, 0) 100%);
 }
 
 .nt__horizon {
@@ -159,11 +157,10 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   width: min(1180px, 94vw);
   height: 460px;
   transform: translate(-50%, -48%);
-  background: radial-gradient(ellipse at center, rgba(68, 215, 196, 0.1) 0%, rgba(91, 140, 255, 0.055) 38%, transparent 68%);
-  filter: blur(26px);
+  background: radial-gradient(closest-side at center, rgba(68, 215, 196, 0.1) 0%, rgba(91, 140, 255, 0.055) 52%, transparent 100%);
 }
 [data-theme='light'] .nt__horizon {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.32) 44%, transparent 70%);
+  background: radial-gradient(closest-side at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.32) 52%, transparent 100%);
 }
 
 .nt__grid {
@@ -235,8 +232,6 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--pill-highlight);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 580;
@@ -337,8 +332,6 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   background: var(--search-bg);
   border: 1px solid var(--search-border);
   box-shadow: var(--search-shadow);
-  backdrop-filter: blur(26px) saturate(140%);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
   transition: border-color 0.22s ease, box-shadow 0.26s ease, background 0.22s ease;
 }
 .search:hover { border-color: var(--search-border-hover); }
@@ -424,8 +417,6 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   background: var(--menu-bg);
   border: 1px solid var(--menu-border);
   box-shadow: var(--menu-shadow);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
   transform-origin: top right;
 }
 .engine-menu li { margin: 0; padding: 0; }
@@ -546,8 +537,6 @@ body { overflow-x: hidden; overflow-y: auto; background: transparent; }
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
   color: var(--ink);
   text-decoration: none;
   overflow: hidden;

@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Added
+
+- 环境管理与工作台新增「全部关闭」：确认后并行关闭所有运行中的隔离浏览窗口，保留各环境的 Cookie 与登录状态，并在活动日志记录汇总条目。
+- 新增本地响应速度基准 `tests/perf.mjs`（`npm run test:perf`），覆盖启动、切页、打开编辑器、启动环境与重资源页面加载。
+
+### Changed
+
+- 主窗口页面切换过渡由 0.2 秒等待式退出缩短为快速交叉过渡，环境卡片入场动画减短，减少点击后的迟滞感。
+- 浏览窗口标题栏空白区域恢复 Chromium 原生拖拽，窗口移动更跟手；双击空白遵循 macOS 窗口缩放，新建标签请使用 `+` 或 `⌘T`。
+- 移除顶栏、统计卡、编辑器遮罩与预览、新标签页中的高开销实时模糊/backdrop-filter，改用更柔和的径向渐变与略高不透明度表面，保持视觉风格并降低 GPU 负载。
+- 恢复页面标签与浏览窗口外壳的 Chromium 默认后台节流；后台或非活动窗口不再持续以满帧运行动画与计时器。
+- 环境启动时并行加载浏览窗口外壳与首个标签页；多启动网址仍按顺序注册为标签。
+- 请求头改写钩子按会话缓存配置，仅在环境保存后失效；权限检查改用只读引用，避免子资源请求重复克隆环境配置。
+- Canvas 与 WebGL 指纹噪声对超过 12 万像素的表面采用限幅步长采样，降低大型画布的脚本开销。
+
+### Fixed
+
+- 改进同时运行多个环境时的资源争用与界面卡顿，批量启动、切换和关闭环境更加稳定顺滑。
+- 工作台「当前运行」统计下方补充「全部关闭」入口，运行中的环境可一次收尾。
+
+### Performance
+
+- 本机 Apple Silicon 基准（`npm run test:perf`，同为开发构建、隔离数据目录）：冷启动到工作台约 485 ms → 380–429 ms；主窗口切页约 311–353 ms → 99–147 ms；启动环境窗口约 242–291 ms → 149–195 ms。实际数值随机器与后台负载变化。
+
 ## [1.0.2] - 2026-12-26
 
 ### Added
@@ -57,7 +83,8 @@ Vela · 星帆指纹浏览器首个公开版本：一个从零研发、面向 ma
 - 应用更新包在安装前强制校验 SHA-256，校验信息缺失或哈希不匹配时中止更新。
 - 页面指纹脚本由主进程按环境生成，作为沙箱页面容器的预加载在文档脚本之前执行；脚本自包含且不暴露任何特权 API。
 
-[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tanghu55/vela-fingerprint-browser/releases/tag/v1.0.0

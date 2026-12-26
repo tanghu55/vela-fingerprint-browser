@@ -53,10 +53,11 @@ function timezoneCity(timezone: string): string {
 }
 
 export function Dashboard() {
-  const { data, navigate, openEnvEditor, toast } = useApp();
+  const { data, navigate, openEnvEditor, toast, confirm } = useApp();
   const { profiles, proxies, activities, runningIds, appInfo } = data;
   const gradientId = 'health-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [launchingIds, setLaunchingIds] = useState<Set<string>>(new Set());
+  const [closingAll, setClosingAll] = useState(false);
   const launchingRef = useRef<Set<string>>(new Set());
   const mountedRef = useRef(true);
 
@@ -157,6 +158,26 @@ export function Dashboard() {
     }
   }
 
+  async function handleCloseAll() {
+    if (closingAll || runningIds.length === 0) return;
+    const confirmed = await confirm({
+      title: '关闭全部运行环境',
+      message: `将同时关闭当前 ${runningIds.length} 个正在运行的浏览窗口，网页中未保存的内容可能丢失。各环境的 Cookie 与登录状态会继续保留。`,
+      confirmLabel: '全部关闭',
+      tone: 'danger'
+    });
+    if (!confirmed) return;
+    setClosingAll(true);
+    try {
+      const result = await window.vela.profiles.closeAll();
+      toast(result.closed > 0 ? '已关闭 ' + result.closed + ' 个运行环境' : '没有需要关闭的环境', 'success');
+    } catch (error) {
+      toast(error instanceof Error && error.message ? error.message : '关闭全部环境失败，请稍后重试', 'error');
+    } finally {
+      setClosingAll(false);
+    }
+  }
+
   return (
     <div className="dashboard">
       <section className="hero" aria-labelledby="dashboard-hero-title">
@@ -181,6 +202,11 @@ export function Dashboard() {
             <Button variant="secondary" size="lg" icon={<ArrowRight size={15} />} className="hero__secondary" onClick={() => navigate('environments', { group: null })}>
               查看全部环境
             </Button>
+            {runningCount > 0 && (
+              <Button variant="ghost" size="lg" icon={<Power size={15} />} loading={closingAll} onClick={() => { void handleCloseAll(); }}>
+                全部关闭
+              </Button>
+            )}
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -120,8 +120,6 @@ function BrowserChrome() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<string, HTMLDivElement>());
   const focusOmniboxRef = useRef<() => void>(() => undefined);
-  const blankDragRef = useRef<{ pointerId: number; startX: number; startY: number; winX: number; winY: number; lastX: number; lastY: number; moved: boolean } | null>(null);
-  const lastDragEndRef = useRef(0);
 
   const tabs = state?.tabs ?? [];
   const activeTabId = state?.activeTabId ?? '';
@@ -295,65 +293,6 @@ function BrowserChrome() {
     }
   };
 
-  const handleStripDoubleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (performance.now() - lastDragEndRef.current < 450) return;
-    const target = event.target as Element | null;
-    if (target && typeof target.closest === 'function' && target.closest('[data-tab-interactive]')) return;
-    newTab();
-  };
-
-  /*
-   * 空白区域拖动窗口：
-   * macOS 的原生拖拽区域会吞掉双击事件并触发系统「缩放」，导致空白处双击无法新建标签页。
-   * 因此这里让空白区域保持 no-drag，由指针事件配合 window.moveTo 实现拖动，
-   * 双击事件则照常冒泡到标签栏并打开新标签页（左侧红绿灯区域仍使用原生 drag）。
-   */
-  const handleBlankPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
-    blankDragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.screenX,
-      startY: event.screenY,
-      winX: window.screenX,
-      winY: window.screenY,
-      lastX: window.screenX,
-      lastY: window.screenY,
-      moved: false
-    };
-    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-  };
-
-  const handleBlankPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = blankDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const dx = event.screenX - drag.startX;
-    const dy = event.screenY - drag.startY;
-    if (!drag.moved) {
-      if (Math.hypot(dx, dy) < 4) return;
-      drag.moved = true;
-      document.documentElement.dataset.dragging = 'true';
-    }
-    const nextX = Math.round(drag.winX + dx);
-    const nextY = Math.round(drag.winY + dy);
-    if (nextX === drag.lastX && nextY === drag.lastY) return;
-    drag.lastX = nextX;
-    drag.lastY = nextY;
-    try { window.moveTo(nextX, nextY); } catch { /* ignore */ }
-  };
-
-  const handleBlankPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = blankDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    blankDragRef.current = null;
-    if (drag.moved) {
-      lastDragEndRef.current = performance.now();
-      delete document.documentElement.dataset.dragging;
-    }
-    try {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    } catch { /* ignore */ }
-  };
-
   const handleFocus = () => {
     setDraft(displayRef.current);
     setEditing(true);
@@ -438,7 +377,7 @@ function BrowserChrome() {
 
   return (
     <div className="chrome" data-ready={state ? 'true' : 'false'}>
-      <div className="chrome__top" onDoubleClick={handleStripDoubleClick}>
+      <div className="chrome__top">
         <div
           ref={scrollerRef}
           className={'tabscroll' + (scrollState.left ? ' can-left' : '') + (scrollState.right ? ' can-right' : '')}
@@ -467,7 +406,6 @@ function BrowserChrome() {
                   onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); closeTab(tab.id); } }}
                   onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }}
                   onKeyDown={(event) => handleTabKeyDown(event, tab, index)}
-                  onDoubleClick={(event) => event.stopPropagation()}
                 >
                   {isActive && <span className="tab__bg" aria-hidden="true" />}
                   <span className="tab__icon" aria-hidden="true"><TabFavicon tab={tab} /></span>
@@ -479,7 +417,6 @@ function BrowserChrome() {
                     title="关闭标签页"
                     onClick={(event) => { event.stopPropagation(); closeTab(tab.id); }}
                     onAuxClick={(event) => event.stopPropagation()}
-                    onDoubleClick={(event) => event.stopPropagation()}
                   >
                     <X size={12.5} strokeWidth={2.4} aria-hidden="true" />
                   </button>
@@ -494,11 +431,6 @@ function BrowserChrome() {
         <div
           className="chrome__blank"
           aria-hidden="true"
-          onPointerDown={handleBlankPointerDown}
-          onPointerMove={handleBlankPointerMove}
-          onPointerUp={handleBlankPointerEnd}
-          onPointerCancel={handleBlankPointerEnd}
-          onLostPointerCapture={handleBlankPointerEnd}
         />
         {profile && (
           <div className="env-chip" data-tab-interactive="true" title={'当前环境：' + profile.name}>
