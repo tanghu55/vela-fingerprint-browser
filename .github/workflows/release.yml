@@ -21,7 +21,7 @@ concurrency:
 jobs:
   release:
     name: 构建并发布 macOS 安装包
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       # 当前发布为 ad-hoc 签名：禁用证书自动发现，由 scripts/afterPack.cjs 在打包后签名
