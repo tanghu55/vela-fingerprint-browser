@@ -1,0 +1,285 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { _electron as electron } from 'playwright-core';
+import { startTestServer } from './helpers/server.mjs';
+import { startLocalProxy } from './helpers/proxy.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vela-e2e-'));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(check, label, timeout = 20000, interval = 150) {
+  const start = Date.now();
+  let lastError = null;
+  while (Date.now() - start < timeout) {
+    try { const value = await check(); if (value) return value; } catch (error) { lastError = error; }
+    await sleep(interval);
+  }
+  throw new Error('timeout waiting for ' + label + (lastError ? ': ' + lastError.message : ''));
+}
+
+async function waitForBrowserWindow(app, timeout = 25000) {
+  return waitFor(async () => (await app.windows()).find((p) => p.url().includes('browser.html')), 'browser window', timeout, 200);
+}
+
+async function activeTab(app, profileId) {
+  return app.evaluate((_electron, id) => globalThis.__velaTest.manager.getActiveTabInfo(id), profileId);
+}
+
+async function waitForTab(app, profileId, predicate, label, timeout = 30000) {
+  return waitFor(async () => { const info = await activeTab(app, profileId); return info && predicate(info) ? info : null; }, label || 'tab state', timeout, 180);
+}
+
+async function evaluateInTab(app, profileId, expression) {
+  return app.evaluate(async (_electron, payload) => {
+    const manager = globalThis.__velaTest.manager;
+    return await manager.evalInActiveTab(payload.profileId, payload.expression);
+  }, { profileId, expression });
+}
+
+async function navigateProfile(app, profileId, url) {
+  await app.evaluate(async (_electron, payload) => {
+    await globalThis.__velaTest.manager.navigateTo(payload.profileId, payload.url);
+  }, { profileId, url });
+}
+
+const server = await startTestServer();
+const proxy = await startLocalProxy();
+let electronApp;
+let stderrLog = '';
+let passed = 0;
+function ok(label) { passed++; console.log('  ✓ ' + label); }
+const launchEnv = { ...process.env, VELA_DATA_DIR: dataDir, VELA_E2E: '1', VELA_DISABLE_UPDATE: '1' };
+delete launchEnv.ELECTRON_RUN_AS_NODE;
+
+try {
+  console.log('▸ launching Vela with isolated QA data dir');
+  electronApp = await electron.launch({
+    args: ['.'], cwd: root, timeout: 40000,
+    env: launchEnv
+  });
+  electronApp.process().stderr?.on('data', (chunk) => { stderrLog += chunk.toString(); });
+  electronApp.process().stdout?.on('data', (chunk) => { stderrLog += chunk.toString(); });
+  const mainPage = await electronApp.firstWindow({ timeout: 30000 });
+  await mainPage.waitForFunction(() => Boolean(window.vela), null, { timeout: 20000 });
+  await mainPage.waitForFunction(() => document.body.innerText.includes('工作台') && document.body.innerText.includes('Vela'), null, { timeout: 30000 });
+  ok('main window rendered');
+
+  const initial = await mainPage.evaluate(() => window.vela.bootstrap());
+  assert.equal(initial.profiles.length, 4, 'seed should create four starter profiles');
+  assert.equal(initial.runningIds.length, 0);
+  assert.equal(initial.appInfo.isPackaged, false);
+  const us = initial.profiles.find((p) => p.name.includes('北美'));
+  const jp = initial.profiles.find((p) => p.name.includes('日本'));
+  const eu = initial.profiles.find((p) => p.name.includes('欧洲'));
+  const lab = initial.profiles.find((p) => p.name.includes('试验田'));
+  assert.ok(us && jp && eu && lab);
+  ok('bootstrap data loaded (4 starter environments)');
+
+  // ---- create a new environment through the real editor UI ----
+  await mainPage.getByRole('button', { name: '新建浏览器环境' }).first().click();
+  await mainPage.waitForSelector('#ed-name', { timeout: 10000 });
+  await mainPage.fill('#ed-name', 'UI 自动化环境');
+  await mainPage.getByRole('button', { name: '创建并保存' }).click();
+  await waitFor(async () => (await mainPage.evaluate(() => window.vela.bootstrap())).profiles.some((p) => p.name === 'UI 自动化环境'), 'profile created through editor UI', 12000);
+  await waitFor(async () => (await mainPage.locator('#ed-name').count()) === 0, 'editor closed after saving', 8000);
+  ok('environment created through the fingerprint editor UI');
+
+  // ---- launch US environment and verify injected + network fingerprint ----
+  const launchUsp = mainPage.evaluate((id) => window.vela.profiles.launch(id), us.id);
+  const chromeUs = await waitForBrowserWindow(electronApp);
+  const launchUsResult = await launchUsp;
+  assert.equal(launchUsResult.ok, true, JSON.stringify(launchUsResult));
+  await chromeUs.waitForLoadState('domcontentloaded');
+  await chromeUs.waitForFunction(() => Boolean(window.vela), null, { timeout: 20000 });
+  const usInit = await chromeUs.evaluate(() => window.vela.browser.init());
+  assert.equal(usInit.profile.id, us.id);
+  assert.ok(usInit.tabs.length >= 1);
+  assert.equal(usInit.tabs.find((t) => t.id === usInit.activeTabId).isNewTab, true);
+  ok('browser window launched with isolated chrome UI and new tab');
+
+  await navigateProfile(electronApp, us.id, server.url + '/collect');
+  await waitForTab(electronApp, us.id, (t) => t.url.includes('/collect') && !t.loading && !t.error, 'US probe loaded');
+  await evaluateInTab(electronApp, us.id, 'window.__fpReady');
+  const fpUs = await evaluateInTab(electronApp, us.id, 'window.__fp');
+  assert.match(fpUs.userAgent, /Windows NT 10\.0; Win64; x64/);
+  assert.match(fpUs.userAgent, /Chrome\/156\.0\.0\.0/);
+  assert.equal(fpUs.platform, 'Win32');
+  assert.equal(fpUs.language, 'en-US');
+  assert.deepEqual(fpUs.languages, ['en-US', 'en']);
+  assert.equal(fpUs.hardwareConcurrency, 8);
+  assert.equal(fpUs.deviceMemory, 8);
+  assert.equal(fpUs.webdriver, false);
+  assert.equal(fpUs.vendor, 'Google Inc.');
+  assert.equal(fpUs.timezone, 'America/Los_Angeles');
+  assert.equal(fpUs.timezoneOffset, 480);
+  assert.equal(fpUs.screenWidth, 1920);
+  assert.equal(fpUs.screenHeight, 1080);
+  assert.equal(fpUs.devicePixelRatio, 1);
+  assert.equal(fpUs.glVendor, 'Google Inc. (NVIDIA)');
+  assert.equal(fpUs.glRenderer, us.fingerprint.gpuRenderer);
+  assert.equal(fpUs.uaData.platform, 'Windows');
+  assert.equal(fpUs.uaData.mobile, false);
+  assert.equal(fpUs.highEntropy.uaFullVersion, '156.0.0.0');
+  assert.equal(fpUs.highEntropy.platformVersion, '15.0.0');
+  assert.match(fpUs.canvasHash, /^[0-9a-f]{8}$/);
+  ok('JS fingerprint injected (UA, platform, hardware, timezone, screen, Client Hints, WebGL, Canvas)');
+
+  const headersUs = server.state.headers;
+  assert.match(String(headersUs['user-agent']), /Windows NT 10\.0; Win64; x64/);
+  assert.equal(headersUs['sec-ch-ua-platform'], '"Windows"');
+  assert.equal(headersUs['sec-ch-ua-mobile'], '?0');
+  assert.match(String(headersUs['sec-ch-ua']), /"Google Chrome";v="156"/);
+  assert.ok(String(headersUs['accept-language']).startsWith('en-US,en'), headersUs['accept-language']);
+  assert.equal(headersUs['dnt'], undefined);
+  ok('HTTP headers (User-Agent, Accept-Language, Client Hints) rewritten');
+
+  // chrome UI reflects navigation state
+  await waitFor(async () => (await chromeUs.evaluate(() => Array.from(document.querySelectorAll('input')).map((i) => i.value).join(' '))).includes('/collect'), 'omnibox updates with URL', 10000, 200);
+  ok('browser chrome omnibox synced with active tab');
+
+  // tab IPC through chrome window
+  const tabsBefore = (await chromeUs.evaluate(() => window.vela.browser.init())).tabs.length;
+  await chromeUs.evaluate(() => window.vela.browser.newTab());
+  await waitFor(async () => { const s = await chromeUs.evaluate(() => window.vela.browser.init()); return s.tabs.length === tabsBefore + 1 && s.activeTabId !== usInit.activeTabId && s.tabs.find((t) => t.id === s.activeTabId).isNewTab; }, 'new tab opened', 10000, 200);
+  await chromeUs.evaluate(() => window.vela.browser.home());
+  ok('tab IPC newTab/home works');
+
+  // ---- storage isolation + different seed across profiles ----
+  await evaluateInTab(electronApp, us.id, 'localStorage.setItem("vela_iso", "space-A"); localStorage.getItem("vela_iso")');
+  const launchEuP = mainPage.evaluate((id) => window.vela.profiles.launch(id), eu.id);
+  const chromeEu = await waitFor(async () => (await electronApp.windows()).filter((p) => p.url().includes('browser.html'))[1], 'second browser window', 25000, 200);
+  assert.equal((await launchEuP).ok, true);
+  await chromeEu.waitForLoadState('domcontentloaded');
+  await navigateProfile(electronApp, eu.id, server.url + '/collect');
+  await waitForTab(electronApp, eu.id, (t) => t.url.includes('/collect') && !t.loading && !t.error, 'EU probe loaded');
+  await evaluateInTab(electronApp, eu.id, 'window.__fpReady');
+  const fpEu = await evaluateInTab(electronApp, eu.id, 'window.__fp');
+  assert.match(fpEu.userAgent, /Windows NT 10\.0; Win64; x64/);
+  assert.equal(fpEu.language, 'en-GB');
+  assert.deepEqual(fpEu.languages, ['en-GB', 'en']);
+  assert.equal(fpEu.timezone, 'Europe/London');
+  assert.equal(fpEu.timezoneOffset, 0);
+  assert.equal(fpEu.glRenderer, eu.fingerprint.gpuRenderer);
+  assert.notEqual(fpUs.canvasHash, fpEu.canvasHash, 'different seeds must produce distinct canvas fingerprints');
+  assert.equal(await evaluateInTab(electronApp, us.id, 'localStorage.getItem("vela_iso")'), 'space-A');
+  assert.equal(await evaluateInTab(electronApp, eu.id, 'localStorage.getItem("vela_iso")'), null, 'localStorage must be isolated across environments');
+  await evaluateInTab(electronApp, eu.id, 'document.cookie = "vela_cookie=eu; path=/"; document.cookie');
+  assert.equal(await evaluateInTab(electronApp, us.id, 'document.cookie.includes("vela_cookie")'), false);
+  ok('persistent partitions isolate localStorage and cookies; Canvas noise differs by seed');
+  const headersEu = server.state.headers;
+  assert.equal(headersEu['sec-ch-ua-platform'], '"Windows"');
+  assert.ok(String(headersEu['accept-language']).startsWith('en-GB,en'), headersEu['accept-language']);
+  ok('second environment receives its own locale headers');
+
+  // ---- geolocation override on Japanese macOS profile ----
+  const jpGeo = await mainPage.evaluate(async (profile) => {
+    const updated = { ...profile, fingerprint: { ...profile.fingerprint, geoEnabled: true, latitude: 35.6762, longitude: 139.6503 } };
+    return await window.vela.profiles.save(updated);
+  }, jp);
+  assert.equal(jpGeo.fingerprint.geoEnabled, true);
+  const launchJpP = mainPage.evaluate((id) => window.vela.profiles.launch(id), jp.id);
+  await waitFor(async () => (await electronApp.windows()).filter((p) => p.url().includes('browser.html')).length >= 3, 'third browser window', 25000, 200);
+  assert.equal((await launchJpP).ok, true);
+  await navigateProfile(electronApp, jp.id, server.url + '/collect');
+  await waitForTab(electronApp, jp.id, (t) => t.url.includes('/collect') && !t.loading && !t.error, 'JP probe loaded');
+  await evaluateInTab(electronApp, jp.id, 'window.__fpReady');
+  const fpJp = await evaluateInTab(electronApp, jp.id, 'window.__fp');
+  const geoJp = await evaluateInTab(electronApp, jp.id, 'window.__geo');
+  assert.match(fpJp.userAgent, /Macintosh; Intel Mac OS X/);
+  assert.equal(fpJp.platform, 'MacIntel');
+  assert.equal(fpJp.language, 'ja-JP');
+  assert.equal(fpJp.timezone, 'Asia/Tokyo');
+  assert.equal(fpJp.timezoneOffset, -540);
+  assert.equal(fpJp.screenWidth, 1512);
+  assert.equal(fpJp.devicePixelRatio, 2);
+  assert.equal(fpJp.glVendor, 'Google Inc. (Apple)');
+  assert.equal(fpJp.glRenderer, jp.fingerprint.gpuRenderer);
+  assert.ok(Math.abs(geoJp.latitude - 35.6762) < 1e-6, JSON.stringify(geoJp));
+  assert.ok(Math.abs(geoJp.longitude - 139.6503) < 1e-6, JSON.stringify(geoJp));
+  ok('macOS profile coherent (UA/platform/timezone/screen/Apple GPU) + geolocation override');
+
+  // ---- proxy library: encrypted storage, auth test, real routing ----
+  const proxySaved = await mainPage.evaluate((p) => window.vela.proxies.save({ name: 'QA 本地出口', protocol: 'http', host: p.host, port: p.port, username: p.username, password: p.password }), { host: proxy.host, port: proxy.port, username: proxy.username, password: proxy.password });
+  assert.equal(proxySaved.hasPassword, true);
+  assert.equal('password' in proxySaved, false, 'password must never be returned to renderer');
+  const rawData = fs.readFileSync(path.join(dataDir, 'vela-data.json'), 'utf8');
+  assert.equal(rawData.includes(proxy.password), false, 'proxy password must not be stored in plaintext');
+  const connectsBefore = proxy.stats.connects;
+  const proxyTest = await mainPage.evaluate((input) => window.vela.proxies.test(input), { id: proxySaved.id, name: proxySaved.name, protocol: proxySaved.protocol, host: proxySaved.host, port: proxySaved.port, username: proxySaved.username });
+  assert.equal(proxyTest.ok, true, JSON.stringify(proxyTest));
+  assert.ok(proxyTest.ip && proxyTest.ip.length >= 7, JSON.stringify(proxyTest));
+  assert.ok(typeof proxyTest.latencyMs === 'number' && proxyTest.latencyMs >= 0);
+  assert.ok(proxy.stats.connects > connectsBefore);
+  ok('proxy connectivity test with stored credentials succeeds (exit IP ' + proxyTest.ip + ', ' + proxyTest.latencyMs + ' ms)');
+  const rejectedBefore = proxy.stats.rejected;
+  const badProxyTest = await mainPage.evaluate((input) => window.vela.proxies.test(input), { id: proxySaved.id, name: proxySaved.name, protocol: proxySaved.protocol, host: proxySaved.host, port: proxySaved.port, username: proxySaved.username, password: 'definitely-wrong' });
+  assert.equal(badProxyTest.ok, false, 'wrong proxy password must fail');
+  assert.ok(proxy.stats.rejected > rejectedBefore, 'proxy should reject the bad credentials');
+  ok('proxy authentication rejects wrong password');
+
+  // assign proxy to lab profile and verify actual browser traffic is tunnelled
+  await mainPage.evaluate(async (payload) => {
+    const b = await window.vela.bootstrap();
+    const profile = b.profiles.find((p) => p.id === payload.id);
+    await window.vela.profiles.save({ ...profile, proxyId: payload.proxyId });
+  }, { id: lab.id, proxyId: proxySaved.id });
+  const connectsBeforeNav = proxy.stats.connects;
+  const launchLabP = mainPage.evaluate((id) => window.vela.profiles.launch(id), lab.id);
+  await waitFor(async () => (await electronApp.windows()).filter((p) => p.url().includes('browser.html')).length >= 4, 'fourth browser window', 25000, 200);
+  assert.equal((await launchLabP).ok, true);
+  await navigateProfile(electronApp, lab.id, 'https://ipwho.is/');
+  const labTab = await waitForTab(electronApp, lab.id, (t) => t.url.includes('ipwho.is') && !t.loading, 'ipwho.is through proxy', 40000);
+  assert.equal(labTab.error, undefined, 'proxy navigation should not fail: ' + labTab.error);
+  assert.ok(proxy.stats.connects > connectsBeforeNav, 'browser page load must traverse the configured proxy');
+  const ipBody = await evaluateInTab(electronApp, lab.id, 'document.body.innerText');
+  assert.ok(ipBody.includes('success') && ipBody.includes('"ip"'), 'ipwho.is should render through proxy: ' + String(ipBody).slice(0, 200));
+  ok('browser traffic routed through authenticated proxy and rendered ipwho.is');
+
+  // ---- backup merge keeps credentials and creates new ids ----
+  const mergeResult = await electronApp.evaluate(async () => {
+    const t = globalThis.__velaTest;
+    const before = t.store.getProfiles();
+    const proxies = t.store.exportProxies(true);
+    const source = before.find((p) => p.name.includes('试验田'));
+    const res = t.store.importBackup({ format: 'vela-backup', version: 1, profiles: [{ ...source, name: '导入验证环境' }], proxies: proxies.map((p) => ({ ...p, name: '导入代理' })) });
+    const after = t.store.getProfiles();
+    const importedProxy = t.store.getProxies().find((p) => p.name === '导入代理');
+    const importedProfile = after.find((p) => p.name === '导入验证环境');
+    return { res, beforeCount: before.length, afterCount: after.length, hasImportedProxy: Boolean(importedProxy), importedProxyLinked: Boolean(importedProfile && importedProxy && importedProfile.proxyId === importedProxy.id), secretPreserved: Boolean(importedProxy && t.store.getProxySecret(importedProxy.id) === 'proxy-pass'), differentId: Boolean(importedProfile && importedProfile.id !== source.id) };
+  });
+  assert.equal(mergeResult.res.profiles, 1);
+  assert.ok(mergeResult.res.proxies >= 1);
+  assert.equal(mergeResult.afterCount, mergeResult.beforeCount + 1);
+  assert.equal(mergeResult.importedProxyLinked, true);
+  assert.equal(mergeResult.secretPreserved, true);
+  assert.equal(mergeResult.differentId, true);
+  ok('backup import merges data with new ids and preserves proxy credentials');
+
+  // ---- theme switch flows to renderer and browser chrome ----
+  await mainPage.evaluate(() => window.vela.settings.update({ theme: 'light' }));
+  await waitFor(async () => (await chromeUs.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'chrome theme update', 8000, 200);
+  await waitFor(async () => (await mainPage.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'main theme update', 8000, 200);
+  await mainPage.evaluate(() => window.vela.settings.update({ theme: 'dark' }));
+  await waitFor(async () => (await mainPage.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'main theme back to dark', 8000, 200);
+  ok('dark/light theme switch propagates to main UI and open browser windows');
+
+  // ---- window closure updates running ids ----
+  await chromeEu.close();
+  await waitFor(async () => !(await mainPage.evaluate(() => window.vela.bootstrap())).runningIds.includes(eu.id), 'EU window closed state', 10000, 200);
+  ok('closing a browser window updates running environments and activity log');
+
+  console.log('\n✓ E2E passed: ' + passed + ' checks');
+} catch (error) {
+  console.error('\n✗ E2E failed:', error && error.stack ? error.stack : error);
+  if (stderrLog) console.error('--- app output (tail) ---\n' + stderrLog.split('\n').slice(-40).join('\n'));
+  process.exitCode = 1;
+} finally {
+  try { if (electronApp) await electronApp.close(); } catch { /* ignore */ }
+  try { await server.close(); } catch { /* ignore */ }
+  try { await proxy.close(); } catch { /* ignore */ }
+  try { fs.rmSync(dataDir, { recursive: true, force: true }); } catch { /* ignore */ }
+}

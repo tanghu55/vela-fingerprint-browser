@@ -1,0 +1,46 @@
+{
+  "name": "vela-fingerprint-browser",
+  "productName": "Vela",
+  "version": "1.0.0",
+  "description": "Vela · 星帆指纹浏览器 — 为多账号隔离与隐私保护而生的原创 macOS 桌面应用",
+  "main": "dist/main.cjs",
+  "author": "tanghu55",
+  "license": "MIT",
+  "homepage": "https://github.com/tanghu55/vela-fingerprint-browser",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tanghu55/vela-fingerprint-browser.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tanghu55/vela-fingerprint-browser/issues"
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs && node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "build:main": "node scripts/build.mjs --main-only",
+    "build:renderer": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node scripts/dev.mjs",
+    "test": "node scripts/build-tests.mjs && node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "dist": "node scripts/build.mjs && node scripts/dist.mjs",
+    "release": "node scripts/publish-release.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "45.6.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
+  }
+}

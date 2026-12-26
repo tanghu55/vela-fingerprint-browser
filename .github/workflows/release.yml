@@ -1,0 +1,177 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "发布版本号，例如 1.0.1 或 v1.0.1（必须与 package.json 的 version 一致）"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 构建并发布 macOS 安装包
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      # 当前发布为 ad-hoc 签名：禁用证书自动发现，由 scripts/afterPack.cjs 在打包后签名
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 缓存 Electron 与 electron-builder 下载缓存
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            electron-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: 解析并校验发布版本
+        id: meta
+        env:
+          RAW_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          RAW="$(printf '%s' "$RAW_TAG" | tr -d '[:space:]')"
+          VERSION="${RAW#v}"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::版本号格式无效：${RAW_TAG}（应为 vX.Y.Z 或 X.Y.Z，例如 v1.0.1）"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$PKG_VERSION" != "$VERSION" ]; then
+            echo "::error::标签 ${TAG} 与 package.json 中的 version（${PKG_VERSION}）不一致，请先同步版本号再发布。"
+            exit 1
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
+          echo "本次发布：${TAG}（package.json version = ${PKG_VERSION}）"
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 构建应用代码
+        run: npm run build
+
+      - name: 打包 macOS 安装包（arm64 + x64，ad-hoc 签名）
+        run: CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --arm64 --x64 --publish never
+
+      - name: 校验产物并生成 SHA256SUMS.txt
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release
+          EXPECTED=(
+            "Vela-${VERSION}-arm64.dmg"
+            "Vela-${VERSION}-x64.dmg"
+            "Vela-${VERSION}-arm64.zip"
+            "Vela-${VERSION}-x64.zip"
+          )
+          for f in "${EXPECTED[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::缺少预期产物 release/${f}，请检查 electron-builder 的输出。"
+              ls -la
+              exit 1
+            fi
+          done
+          shasum -a 256 "${EXPECTED[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          if [ -f latest-mac.yml ]; then
+            echo "检测到 latest-mac.yml，将一并上传。"
+          else
+            echo "未生成 latest-mac.yml，自动跳过（应用内更新器直接读取 Release 资产，不依赖该文件）。"
+          fi
+
+      - name: 生成 Release 说明（取自 CHANGELOG）
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          SECTION="$(mktemp)"
+          awk -v ver="$VERSION" '
+            index($0, "## [" ver "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$SECTION"
+          if ! grep -q '[^[:space:]]' "$SECTION"; then
+            printf 'Vela v%s 发布。\n' "$VERSION" > "$SECTION"
+          fi
+          {
+            cat "$SECTION"
+            printf '\n---\n'
+            printf '**安装包校验**：下载 `SHA256SUMS.txt` 后，与安装包放在同一目录并运行 `shasum -a 256 -c SHA256SUMS.txt`。\n\n'
+            printf '**应用内更新**：已安装旧版本的用户可在应用左下角的更新卡片中打开更新中心，一键下载并安装。\n\n'
+            printf '**签名说明**：当前安装包为 ad-hoc 签名、未经 Apple 公证；首次打开如被 Gatekeeper 拦截，请参考 README 的「下载安装」一节。\n'
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: 创建或复用 GitHub Release 并上传资产
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ASSETS=(
+            "release/Vela-${VERSION}-arm64.dmg"
+            "release/Vela-${VERSION}-x64.dmg"
+            "release/Vela-${VERSION}-arm64.zip"
+            "release/Vela-${VERSION}-x64.zip"
+            "release/SHA256SUMS.txt"
+          )
+          if [ -f release/latest-mac.yml ]; then
+            ASSETS+=("release/latest-mac.yml")
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} 已存在：更新标题与说明，并覆盖上传资产。"
+            gh release edit "$TAG" --title "Vela $TAG" --notes-file release-notes.md --latest --draft=false
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            echo "创建 Release ${TAG}。"
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" "${ASSETS[@]}" --title "Vela $TAG" --notes-file release-notes.md --latest
+            else
+              # 手动触发且标签尚不存在：在本次构建的提交上创建标签
+              gh release create "$TAG" "${ASSETS[@]}" --title "Vela $TAG" --notes-file release-notes.md --latest --target "$GITHUB_SHA"
+            fi
+          fi
+          echo "发布完成：$(gh release view "$TAG" --json url --jq .url)"
+          {
+            echo "### Vela ${TAG} 已发布"
+            echo ""
+            echo '```'
+            cat release/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
