@@ -401,9 +401,10 @@ export const REGION_PRESETS: RegionPreset[] = [
  * For countries with multiple time zones (US, CA, AU, BR, RU) the proxy's region
  * name selects a more precise zone; unknown regions fall back to a major city.
  */
-export function regionPresetForProxyCheck(check?: Pick<ProxyCheckResult, 'ok' | 'countryCode' | 'region' | 'city'> | null): RegionPreset | null {
-  if (!check || check.ok === false || !check.countryCode) return null;
-  const code = check.countryCode.toUpperCase();
+export function regionPresetForProxyCheck(check?: Pick<ProxyCheckResult, 'ok' | 'countryCode' | 'country' | 'region' | 'city'> | null): RegionPreset | null {
+  if (!check || check.ok === false) return null;
+  const code = (check.countryCode || countryCodeFromCountryName(check.country) || '').toUpperCase();
+  if (!code) return null;
   const base = REGION_PRESETS.find((item) => item.countryCode === code);
   if (!base) return null;
   const region = (check.region || '').toLowerCase();
@@ -420,6 +421,20 @@ export function regionPresetForProxyCheck(check?: Pick<ProxyCheckResult, 'ok' | 
     }
   }
   return base;
+}
+
+/** Map English country names from older proxy check results to ISO codes (supports pre-1.2.0 saved data). */
+export function countryCodeFromCountryName(country?: string | null): string | undefined {
+  if (!country) return undefined;
+  const aliases: Record<string, string> = {
+    'united states': 'US', 'united states of america': 'US', 'usa': 'US', 'u.s.': 'US',
+    'canada': 'CA', 'united kingdom': 'GB', 'uk': 'GB', 'great britain': 'GB', 'england': 'GB',
+    'germany': 'DE', 'deutschland': 'DE', 'france': 'FR', 'spain': 'ES', 'italy': 'IT',
+    'netherlands': 'NL', 'the netherlands': 'NL', 'japan': 'JP', 'south korea': 'KR', 'korea': 'KR', 'republic of korea': 'KR',
+    'singapore': 'SG', 'australia': 'AU', 'brazil': 'BR', 'india': 'IN', 'russia': 'RU', 'russian federation': 'RU',
+    'taiwan': 'TW', 'china taiwan': 'TW', 'thailand': 'TH', 'vietnam': 'VN', 'viet nam': 'VN', 'indonesia': 'ID'
+  };
+  return aliases[country.trim().toLowerCase()];
 }
 
 export function regionPresetLabel(preset: RegionPreset | null | undefined): string {

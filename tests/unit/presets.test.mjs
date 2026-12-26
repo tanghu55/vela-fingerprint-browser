@@ -63,6 +63,8 @@ test('proxy exit checks resolve to coherent locale, timezone and coordinates', (
   assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'CA', region: 'British Columbia' })?.timezone, 'America/Vancouver');
   assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'AU', region: 'Queensland' })?.timezone, 'Australia/Brisbane');
   assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'GB' })?.language, 'en-GB');
+  assert.equal(regionPresetForProxyCheck({ ok: true, country: 'United States', region: 'California' })?.timezone, 'America/Los_Angeles');
+  assert.equal(regionPresetForProxyCheck({ ok: true, country: 'Japan' })?.language, 'ja-JP');
   assert.equal(regionPresetForProxyCheck({ ok: false, countryCode: 'US' }), null);
   assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'ZZ' }), null);
   assert.equal(regionPresetForProxyCheck(null), null);

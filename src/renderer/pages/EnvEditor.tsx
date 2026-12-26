@@ -345,7 +345,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     ? fp.geoEnabled && Math.abs(Number(form.latitude) - exitRegionPreset.latitude) < 0.05 && Math.abs(Number(form.longitude) - exitRegionPreset.longitude) < 0.05
     : false;
   const exitRegionMatched = exitLanguageAligned && exitGeoAligned;
-  const exitRegionChecked = Boolean(selectedProxy?.lastCheck?.ok && selectedProxy.lastCheck.countryCode);
+  const exitRegionChecked = Boolean(selectedProxy?.lastCheck?.ok && (selectedProxy.lastCheck.countryCode || selectedProxy.lastCheck.country));
   const exitRegionUnsupported = exitRegionChecked && !exitRegionPreset;
   const activeTheme = COLOR_THEMES.find((theme) => theme.id === form.colorTheme) ?? COLOR_THEMES[0];
   const themeSwatch = themeColors(form.colorTheme);
@@ -442,7 +442,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     setProxySyncing(true);
     try {
       let check = selectedProxy.lastCheck;
-      if (!check?.ok || !check.countryCode) {
+      if (!check?.ok || !regionPresetForProxyCheck(check)) {
         check = await window.vela.proxies.test({
           id: selectedProxy.id,
           name: selectedProxy.name,

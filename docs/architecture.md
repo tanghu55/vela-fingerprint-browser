@@ -195,7 +195,7 @@ UpdateManager 的状态机：idle → checking → available / not-available / e
 ### 10.3 代理出口与指纹协同（v1.2.0）
 
 - **地区预设解析**：`src/shared/presets.ts` 的 `REGION_PRESETS` 将 ISO 国家代码映射到语言、时区与主要城市坐标；美国、加拿大、澳大利亚、巴西、俄罗斯支持按州/省名称选择更精确的时区，解析入口为 `regionPresetForProxyCheck`。
-- **测速结果落盘**：`proxy.ts` 把 ipwho.is 的 `country_code` 规范化为 ISO 3166-1 alpha-2 后写入 `ProxyCheckResult.countryCode`，随 `setProxyCheck` 持久化；旧数据缺少国家代码时，环境编辑器会先重新测试再匹配。
+- **测速结果落盘**：`proxy.ts` 把 ipwho.is 的 `country_code` 规范化为 ISO 3166-1 alpha-2 后写入 `ProxyCheckResult.countryCode`，随 `setProxyCheck` 持久化；旧数据缺少国家代码时，`countryCodeFromCountryName` 会按常见英文国家名称（如 United States → US）兼容解析，仍无法识别时才重新测试。
 - **一键匹配**：环境编辑器「网络与隐私」在选择代理后展示出口地区卡片；`handleSyncProxyRegion` 在已有有效测速时直接套用预设，否则调用 `window.vela.proxies.test`（复用主进程保存的代理凭据），随后写入语言列表、时区、`geoEnabled`、坐标与表单值。手工修改语言/时区会使卡片回到未匹配状态。
 - **一致性评分**：`computeProfileHealth(profile, proxy)` 在代理出口地区已知时追加「代理地区与指纹一致」检查；仪表盘、环境卡片、表格与编辑器预览均传入对应代理。未知地区不会新增检查项，保持旧环境评分不变。
 - **批量创建**：`profiles:createBatch` → `Store.createProfilesBatch`，一次生成 1–30 个环境，命名自动编号并避重；按随机起点循环分配 GPU、分辨率、CPU、内存与 DPR（保证同批内尽量不重复）；在已测速成功的代理中轮换，启用地区同步时为每个代理套用对应预设；只写入一次数据文件与一条活动日志，不自动启动窗口。
