@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-26
+
+### Changed
+
+- 改进应用内更新的打包态自检流程：在隔离数据目录中可通过 `VELA_UPDATE_AUTOTEST=1` 自动完成「检查 → 下载 → SHA-256 校验 → 替换重启」全链路验证。
+- 代理凭据存储改为直接尝试 Electron `safeStorage`，不可用时回退到本机随机密钥 AES-256-GCM，消除已弃用 API 的启动告警。
+- 同步界面截图、架构文档与最新实现说明。
+
+### Fixed
+
+- 修复在缺少系统安全存储的环境中初始化凭据模块时的多余探测与告警输出。
+- 自更新助手在测试数据目录启动时保留 `--vela-data-dir` 参数，确保重启后的应用继续使用同一数据目录。
+
+### Security
+
+- 代理凭据回退路径由 Base64 编码升级为使用数据目录内 `0600` 权限随机密钥的 AES-256-GCM 认证加密。
+
 ## [1.0.0] - 2026-12-26
 
 Vela · 星帆指纹浏览器首个公开版本：一个从零研发、面向 macOS 的原创桌面指纹浏览器。
@@ -29,5 +46,6 @@ Vela · 星帆指纹浏览器首个公开版本：一个从零研发、面向 ma
 - 应用更新包在安装前强制校验 SHA-256，校验信息缺失或哈希不匹配时中止更新。
 - 页面指纹脚本由主进程按环境生成，作为沙箱页面容器的预加载在文档脚本之前执行；脚本自包含且不暴露任何特权 API。
 
-[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tanghu55/vela-fingerprint-browser/releases/tag/v1.0.0

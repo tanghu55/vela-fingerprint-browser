@@ -68,7 +68,6 @@ export class Store {
   private activities: ActivityEntry[] = [];
   private settings: AppSettings = { ...DEFAULT_SETTINGS };
   private seeded = false;
-  private encryptionAvailable = false;
   private localKey: Buffer | null = null;
   private localKeyFile: string;
 
@@ -76,15 +75,12 @@ export class Store {
     this.dataDir = dataDir;
     this.dataFile = path.join(dataDir, 'vela-data.json');
     this.localKeyFile = path.join(dataDir, 'local.key');
-    try { this.encryptionAvailable = safeStorage.isEncryptionAvailable(); } catch { this.encryptionAvailable = false; }
     this.load();
   }
 
   private encryptSecret(secret: string): string {
     if (!secret) return '';
-    if (this.encryptionAvailable) {
-      try { return 's:' + safeStorage.encryptString(secret).toString('base64'); } catch { /* fall through */ }
-    }
+    try { return 's:' + safeStorage.encryptString(secret).toString('base64'); } catch { /* keychain unavailable: use local AES key */ }
     try {
       const key = this.getLocalKey();
       const iv = crypto.randomBytes(12);
@@ -113,7 +109,6 @@ export class Store {
     if (!value) return '';
     try {
       if (value.startsWith('s:')) {
-        if (!this.encryptionAvailable) return '';
         return safeStorage.decryptString(Buffer.from(value.slice(2), 'base64'));
       }
       if (value.startsWith('p:')) return Buffer.from(value.slice(2), 'base64').toString('utf8');

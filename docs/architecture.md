@@ -151,6 +151,10 @@ UpdateManager 的状态机：idle → checking → available / not-available / e
 
 信任根为 GitHub Releases 的 TLS 通道与仓库写权限；SHA-256 用于完整性校验，更新包本身仍为 ad-hoc 签名（未公证）。
 
+### 8.1 打包态更新自检
+
+打包后的应用以 `VELA_UPDATE_AUTOTEST=1` 启动时，会在主窗口就绪约 2.5 秒后自动执行一次手动检查；若存在新版本，则依次下载、校验并调用安装助手。每一步状态追加写入数据目录下的 `update-autotest.log`。该开关只用于发布前验收，不改变正常启动行为；普通更新流程仍由更新中心 UI 驱动。
+
 ## 9. 构建、打包与发布
 
 | 阶段 | 工具 | 产物 |

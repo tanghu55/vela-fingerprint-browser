@@ -357,6 +357,29 @@ async function start(): Promise<void> {
   scheduleThemeSync();
   updater.scheduleAutoCheck();
 
+  if (process.env.VELA_UPDATE_AUTOTEST === '1') {
+    const logFile = path.join(store.dataDir, 'update-autotest.log');
+    const log = (phase: string, data: Record<string, unknown>) => {
+      try { fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), phase, ...data }) + '\n'); } catch { /* ignore */ }
+    };
+    log('start', { version: app.getVersion(), isPackaged: app.isPackaged });
+    const timer = setTimeout(async () => {
+      try {
+        const checked = await updater.check(true);
+        log('checked', { state: checked.state, latestVersion: checked.latestVersion, error: checked.error });
+        if (checked.state !== 'available') return;
+        const downloaded = await updater.download();
+        log('downloaded', { state: downloaded.state, progress: downloaded.progress, error: downloaded.error });
+        if (downloaded.state !== 'downloaded') return;
+        const result = updater.install();
+        log('install', result as unknown as Record<string, unknown>);
+      } catch (error) {
+        log('error', { message: error instanceof Error ? error.message : String(error) });
+      }
+    }, 2500);
+    timer.unref?.();
+  }
+
   if (process.env.VELA_E2E === '1') {
     (globalThis as Record<string, unknown>).__velaTest = {
       manager, store, updater,
