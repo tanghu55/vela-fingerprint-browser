@@ -203,6 +203,7 @@ npm run dev        # 构建主进程、预加载脚本与渲染进程，并启�
 | `npm run typecheck` | 使用 `tsc --noEmit` 做严格类型检查 |
 | `npm test` | 构建测试夹具并运行 `node --test` 单元测试（`tests/unit/*.test.mjs`） |
 | `npm run test:e2e` | 运行端到端浏览器测试脚本（Playwright，按需执行） |
+| `npm run test:update -- /path/to/旧版/Vela.app 1.0.2` | 打包态自更新验收：用已安装旧版应用真实完成检查、下载、SHA-256 校验、替换与重启（需最新 Release 已发布且应用目录可写） |
 | `npm run dist` | 构建并打包当前默认目标（arm64）的 dmg 与 zip 到 `release/` |
 | `npm run dist -- --arm64 --x64` | 同时打包 Apple 芯片与 Intel 两个架构 |
 | `npm run release` | 本地发布：使用 `GITHUB_TOKEN` 将 `release/` 中的产物发布到 GitHub Release（CI 会在推送 `v*` 标签时自动完成，通常无需手动运行） |

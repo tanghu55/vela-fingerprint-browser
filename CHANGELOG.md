@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-26
+
+### Added
+
+- 新增打包态自更新端到端验收脚本 `tests/update-e2e.mjs` 与 `npm run test:update` 命令，覆盖检查、下载、SHA-256 校验、助手替换、签名验证、重启与数据目录延续。
+
+### Changed
+
+- 刷新 README 与 docs/screenshots 中的界面截图至 v1.0.2，并补充打包态更新自检说明。
+- 在 README 脚本表中补充 `npm run test:update` 的用法。
+
 ## [1.0.1] - 2026-12-26
 
 ### Changed
@@ -46,6 +57,7 @@ Vela · 星帆指纹浏览器首个公开版本：一个从零研发、面向 ma
 - 应用更新包在安装前强制校验 SHA-256，校验信息缺失或哈希不匹配时中止更新。
 - 页面指纹脚本由主进程按环境生成，作为沙箱页面容器的预加载在文档脚本之前执行；脚本自包含且不暴露任何特权 API。
 
-[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/tanghu55/vela-fingerprint-browser/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tanghu55/vela-fingerprint-browser/releases/tag/v1.0.0

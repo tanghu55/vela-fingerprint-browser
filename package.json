@@ -1,7 +1,7 @@
 {
   "name": "vela-fingerprint-browser",
   "productName": "Vela",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Vela · 星帆指纹浏览器 — 为多账号隔离与隐私保护而生的原创 macOS 桌面应用",
   "main": "dist/main.cjs",
   "author": "tanghu55",
@@ -24,7 +24,8 @@
     "test": "node scripts/build-tests.mjs && node --test tests/unit/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "dist": "node scripts/build.mjs && node scripts/dist.mjs",
-    "release": "node scripts/publish-release.mjs"
+    "release": "node scripts/publish-release.mjs",
+    "test:update": "node tests/update-e2e.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/manrope": "^6.0.0",

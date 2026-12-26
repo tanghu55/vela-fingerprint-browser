@@ -155,6 +155,8 @@ UpdateManager 的状态机：idle → checking → available / not-available / e
 
 打包后的应用以 `VELA_UPDATE_AUTOTEST=1` 启动时，会在主窗口就绪约 2.5 秒后自动执行一次手动检查；若存在新版本，则依次下载、校验并调用安装助手。每一步状态追加写入数据目录下的 `update-autotest.log`。该开关只用于发布前验收，不改变正常启动行为；普通更新流程仍由更新中心 UI 驱动。
 
+仓库内的 `tests/update-e2e.mjs`（`npm run test:update -- <旧版 Vela.app> <目标版本>`）封装了这套验收：把旧版应用解压到可写临时目录，以隔离数据目录启动，等待助手完成替换并重启，再核验新版本号、ad-hoc 签名、同一数据目录中的 `installedNotice` 与活动记录。
+
 ## 9. 构建、打包与发布
 
 | 阶段 | 工具 | 产物 |
