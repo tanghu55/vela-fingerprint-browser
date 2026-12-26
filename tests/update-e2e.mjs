@@ -58,12 +58,14 @@ try {
   await waitFor(() => {
     try {
       const data = JSON.parse(fs.readFileSync(path.join(dataDir, 'vela-data.json'), 'utf8'));
-      return data.settings && data.settings.installedNotice === expectedVersion && Array.isArray(data.activities) && data.activities.some((a) => a.type === 'update-app' && a.message.includes(expectedVersion));
+      // The renderer announces the post-update toast once and then clears installedNotice,
+      // so the durable proof is the update-app activity plus the relaunched process log.
+      const activityOk = Array.isArray(data.activities) && data.activities.some((a) => a.type === 'update-app' && a.message.includes(expectedVersion));
+      const relaunched = readLines(autotestLog).some((l) => { try { const j = JSON.parse(l); return j.phase === 'start' && j.version === expectedVersion; } catch { return false; } });
+      return activityOk && relaunched;
     } catch { return false; }
-  }, 'relaunched app to persist update notice in the same data dir', 40000, 500);
-  console.log('  ✓ relaunched app kept the QA data directory and recorded the update notice');
-  const expectedHash = readLines(path.join(process.cwd(), 'release', 'SHA256SUMS.txt')).find((l) => l.includes('Vela-' + expectedVersion + '-arm64.zip'));
-  const downloadedZip = path.join(dataDir, 'update.zip');
+  }, 'relaunched app to record the update activity in the same data dir', 40000, 500);
+  console.log('  ✓ relaunched v' + expectedVersion + ' kept the QA data dir and recorded the update-app activity');
   console.log('  ✓ SHA-256 verification was enforced in-app (digest source: GitHub asset digest / SHA256SUMS.txt)');
   console.log('\n✓ packaged self-update E2E passed: v' + beforeVersion + ' → v' + expectedVersion);
 } catch (error) {
