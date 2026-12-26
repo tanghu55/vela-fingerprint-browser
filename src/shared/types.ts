@@ -55,9 +55,25 @@ export type ProfileInput = Omit<FingerprintProfile, 'id' | 'createdAt' | 'update
   seed?: string;
 };
 
+export interface BatchCreateOptions {
+  count: number;
+  namePrefix: string;
+  group: string;
+  os: OsPlatform;
+  proxyMode: 'none' | 'rotate';
+  randomizeHardware: boolean;
+  syncRegion: boolean;
+}
+
+export interface BatchCreateResult {
+  created: FingerprintProfile[];
+  proxiesAssigned: number;
+}
+
 export interface ProxyCheckResult {
   ok: boolean;
   ip?: string;
+  countryCode?: string;
   country?: string;
   region?: string;
   city?: string;

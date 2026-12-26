@@ -68,7 +68,7 @@ export async function testProxyConnection(spec: ProxyTestSpec): Promise<ProxyChe
         response.on('end', () => {
           const latencyMs = Date.now() - start;
           try {
-            const data = JSON.parse(body) as { success?: boolean; ip?: string; country?: string; region?: string; city?: string; message?: string; flag?: { emoji?: string } };
+            const data = JSON.parse(body) as { success?: boolean; ip?: string; country?: string; country_code?: string; region?: string; city?: string; message?: string; flag?: { emoji?: string } };
             if (data.success === false) {
               finish({ ok: false, error: data.message || '出口检测服务返回失败', latencyMs, checkedAt });
               return;
@@ -77,7 +77,7 @@ export async function testProxyConnection(spec: ProxyTestSpec): Promise<ProxyChe
               finish({ ok: false, error: '出口检测服务未返回 IP，请确认代理可访问外网', latencyMs, checkedAt });
               return;
             }
-            finish({ ok: true, ip: data.ip, country: data.country, region: data.region, city: data.city, flag: data.flag && data.flag.emoji, latencyMs, checkedAt });
+            finish({ ok: true, ip: data.ip, countryCode: data.country_code ? data.country_code.toUpperCase() : undefined, country: data.country, region: data.region, city: data.city, flag: data.flag && data.flag.emoji, latencyMs, checkedAt });
           } catch {
             finish({ ok: false, error: '出口检测响应无法解析（HTTP ' + response.statusCode + '）', latencyMs, checkedAt });
           }

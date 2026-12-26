@@ -1,5 +1,5 @@
 import type {
-  AppSettings, BootstrapData, BrowserInitData, BrowserState, ExportResult, FingerprintProfile,
+  AppSettings, BatchCreateOptions, BatchCreateResult, BootstrapData, BrowserInitData, BrowserState, ExportResult, FingerprintProfile,
   ImportResult, ProfileInput, ProxyCheckResult, ProxyEndpoint, ProxyInput, SelectDirectoryResult,
   UpdateStatus
 } from './types';
@@ -10,6 +10,7 @@ export interface VelaBridge {
   onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
   profiles: {
     save(input: ProfileInput): Promise<FingerprintProfile>;
+    createBatch(options: BatchCreateOptions): Promise<BatchCreateResult>;
     remove(id: string): Promise<void>;
     clone(id: string): Promise<FingerprintProfile>;
     launch(id: string, options?: { diagnostic?: boolean }): Promise<{ ok: boolean; error?: string }>;

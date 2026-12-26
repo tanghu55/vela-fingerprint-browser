@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyOsPreset, compareSemver, computeProfileHealth, generateFingerprint, generateSeed, normalizeHttpUrl, osFromUserAgent, platformFor, resolveUserAgent, searchUrl, uaFor } from '../.build/presets.mjs';
+import { applyOsPreset, compareSemver, computeProfileHealth, generateFingerprint, generateSeed, normalizeHttpUrl, osFromUserAgent, platformFor, regionPresetForProxyCheck, regionPresetLabel, resolveUserAgent, searchUrl, uaFor } from '../.build/presets.mjs';
 
 function makeProfile(overrides = {}) {
   const fp = generateFingerprint(overrides.os || 'macos', overrides.fingerprint || {});
@@ -49,6 +49,38 @@ test('applyOsPreset keeps privacy switches and locale', () => {
   assert.equal(next.canvasNoise, false);
   assert.equal(next.doNotTrack, true);
   assert.match(next.gpuRenderer, /Direct3D11|Radeon|Intel/);
+});
+
+test('proxy exit checks resolve to coherent locale, timezone and coordinates', () => {
+  const la = regionPresetForProxyCheck({ ok: true, countryCode: 'us', region: 'California', city: 'Los Angeles' });
+  assert.equal(la?.language, 'en-US');
+  assert.equal(la?.timezone, 'America/Los_Angeles');
+  assert.equal(la?.latitude, 34.0522);
+  assert.equal(regionPresetLabel(la), '美国 · 洛杉矶');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'US', region: 'Texas' })?.timezone, 'America/Chicago');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'US', region: 'Somewhere Else' })?.timezone, 'America/New_York');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'JP', region: 'Tokyo' })?.timezone, 'Asia/Tokyo');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'CA', region: 'British Columbia' })?.timezone, 'America/Vancouver');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'AU', region: 'Queensland' })?.timezone, 'Australia/Brisbane');
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'GB' })?.language, 'en-GB');
+  assert.equal(regionPresetForProxyCheck({ ok: false, countryCode: 'US' }), null);
+  assert.equal(regionPresetForProxyCheck({ ok: true, countryCode: 'ZZ' }), null);
+  assert.equal(regionPresetForProxyCheck(null), null);
+});
+
+test('health score accounts for proxy exit coherence when the exit region is known', () => {
+  const proxy = { id: 'p1', name: 'LA exit', protocol: 'http', host: '127.0.0.1', port: 8080, hasPassword: false, createdAt: '', updatedAt: '', lastCheck: { ok: true, countryCode: 'US', country: 'United States', region: 'California', city: 'Los Angeles', checkedAt: '' } };
+  const good = makeProfile({ os: 'windows', proxyId: 'p1', fingerprint: { languages: ['en-US', 'en'], timezone: 'America/Los_Angeles' } });
+  const goodHealth = computeProfileHealth(good, proxy);
+  const proxyCheck = goodHealth.checks.find((c) => c.label === '代理地区与指纹一致');
+  assert.ok(proxyCheck, 'proxy coherence check should be present');
+  assert.equal(proxyCheck.ok, true);
+  assert.equal(goodHealth.score, 100, JSON.stringify(goodHealth.checks));
+  const bad = makeProfile({ os: 'windows', proxyId: 'p1', fingerprint: { languages: ['zh-CN', 'zh'], timezone: 'Asia/Shanghai' } });
+  const badHealth = computeProfileHealth(bad, proxy);
+  assert.equal(badHealth.checks.find((c) => c.label === '代理地区与指纹一致')?.ok, false);
+  assert.ok(badHealth.score < 100);
+  assert.equal(computeProfileHealth(good).checks.some((c) => c.label === '代理地区与指纹一致'), false);
 });
 
 test('semver comparison and seeds behave', () => {

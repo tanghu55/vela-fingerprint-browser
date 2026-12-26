@@ -68,9 +68,10 @@ export function Dashboard() {
 
   const healthMap = useMemo(() => {
     const map = new Map<string, ReturnType<typeof computeProfileHealth>>();
-    for (const profile of profiles) map.set(profile.id, computeProfileHealth(profile));
+    const proxyMap = new Map(proxies.map((proxy) => [proxy.id, proxy]));
+    for (const profile of profiles) map.set(profile.id, computeProfileHealth(profile, profile.proxyId ? proxyMap.get(profile.proxyId) ?? null : null));
     return map;
-  }, [profiles]);
+  }, [profiles, proxies]);
 
   const healthScore = useMemo(() => {
     if (!profiles.length) return 0;

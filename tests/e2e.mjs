@@ -212,6 +212,7 @@ try {
   const proxyTest = await mainPage.evaluate((input) => window.vela.proxies.test(input), { id: proxySaved.id, name: proxySaved.name, protocol: proxySaved.protocol, host: proxySaved.host, port: proxySaved.port, username: proxySaved.username });
   assert.equal(proxyTest.ok, true, JSON.stringify(proxyTest));
   assert.ok(proxyTest.ip && proxyTest.ip.length >= 7, JSON.stringify(proxyTest));
+  assert.match(proxyTest.countryCode || '', /^[A-Z]{2}$/, 'proxy check should include an ISO country code');
   assert.ok(typeof proxyTest.latencyMs === 'number' && proxyTest.latencyMs >= 0);
   assert.ok(proxy.stats.connects > connectsBefore);
   ok('proxy connectivity test with stored credentials succeeds (exit IP ' + proxyTest.ip + ', ' + proxyTest.latencyMs + ' ms)');
@@ -238,6 +239,74 @@ try {
   const ipBody = await evaluateInTab(electronApp, lab.id, 'document.body.innerText');
   assert.ok(ipBody.includes('success') && ipBody.includes('"ip"'), 'ipwho.is should render through proxy: ' + String(ipBody).slice(0, 200));
   ok('browser traffic routed through authenticated proxy and rendered ipwho.is');
+
+  // ---- proxy exit auto-match + batch creation through the real UI ----
+  const proxySaved2 = await mainPage.evaluate((p) => window.vela.proxies.save({ name: 'QA 轮换出口二', protocol: 'http', host: p.host, port: p.port, username: p.username, password: p.password }), { host: proxy.host, port: proxy.port, username: proxy.username, password: proxy.password });
+  const syntheticCheck = { ok: true, ip: '203.0.113.24', countryCode: 'US', country: 'United States', region: 'California', city: 'Los Angeles', flag: '🇺🇸', latencyMs: 42, checkedAt: new Date().toISOString() };
+  await electronApp.evaluate((_e, payload) => {
+    const t = globalThis.__velaTest;
+    for (const proxy of t.store.getProxies()) t.store.setProxyCheck(proxy.id, payload.check);
+  }, { check: syntheticCheck });
+  await mainPage.evaluate(() => window.vela.settings.update({ theme: 'dark' }));
+  const preRegion = await mainPage.evaluate(() => window.vela.bootstrap());
+  const uiEnv = preRegion.profiles.find((p) => p.name === 'UI 自动化环境');
+  assert.ok(uiEnv, 'UI environment should exist');
+  const boundUi = await mainPage.evaluate((p) => window.vela.profiles.save(p), { ...uiEnv, proxyId: proxySaved.id });
+  assert.equal(boundUi.proxyId, proxySaved.id);
+  await mainPage.getByRole('button', { name: /^环境管理/ }).first().click();
+  await mainPage.waitForSelector('.env-head__title', { timeout: 8000 });
+  const uiCard = mainPage.locator('article[aria-label="UI 自动化环境 环境卡片"]');
+  await uiCard.waitFor({ state: 'visible', timeout: 8000 });
+  await uiCard.getByRole('button', { name: '编辑环境' }).click();
+  await mainPage.waitForSelector('#ed-name', { timeout: 8000 });
+  await mainPage.getByRole('tab', { name: '网络与隐私' }).click();
+  await mainPage.waitForSelector('.ed-exit-match', { timeout: 5000 });
+  const exitCardText = await mainPage.locator('.ed-exit-match').innerText();
+  assert.ok(exitCardText.includes('美国 · 洛杉矶'), 'exit region card: ' + exitCardText);
+  await mainPage.getByRole('button', { name: '一键匹配' }).click();
+  await waitFor(async () => (await mainPage.locator('#ed-timezone').inputValue()) === 'America/Los_Angeles', 'timezone synced from proxy exit', 6000, 100);
+  assert.equal(await mainPage.locator('#ed-language').inputValue(), 'en-US');
+  assert.ok(Math.abs(Number(await mainPage.locator('#ed-lat').inputValue()) - 34.0522) < 0.001);
+  assert.ok(Math.abs(Number(await mainPage.locator('#ed-lon').inputValue()) + 118.2437) < 0.001);
+  assert.ok((await mainPage.locator('.ed-checks').innerText()).includes('代理地区与指纹一致'));
+  await mainPage.getByRole('button', { name: '保存更改' }).click();
+  await waitFor(async () => (await mainPage.evaluate(() => window.vela.bootstrap())).profiles.some((p) => p.id === uiEnv.id && p.fingerprint.timezone === 'America/Los_Angeles' && p.fingerprint.languages[0] === 'en-US'), 'profile saved with matched region', 8000, 150);
+  await waitFor(async () => (await mainPage.locator('#ed-name').count()) === 0, 'editor closed after save', 8000, 100);
+  await waitFor(async () => (await mainPage.locator('.ed-shell').count()) === 0, 'editor exited DOM', 5000, 100);
+  const matchedUi = (await mainPage.evaluate(() => window.vela.bootstrap())).profiles.find((p) => p.id === uiEnv.id);
+  assert.equal(matchedUi.fingerprint.geoEnabled, true);
+  assert.ok(Math.abs(matchedUi.fingerprint.latitude - 34.0522) < 0.001);
+  ok('proxy exit auto-match sets language, timezone and coordinates');
+
+  await mainPage.getByRole('button', { name: '批量新建' }).click();
+  const batchDialog = mainPage.getByRole('dialog', { name: '批量新建环境' });
+  await batchDialog.waitFor({ state: 'visible', timeout: 5000 });
+  await batchDialog.locator('#bc-count').fill('3');
+  await batchDialog.locator('#bc-prefix').fill('批量QA');
+  await batchDialog.locator('#bc-group').fill('自动化组');
+  await batchDialog.getByRole('radio', { name: 'Windows 11' }).click();
+  await batchDialog.getByRole('radio', { name: /轮换 \d+ 个代理/ }).click();
+  await batchDialog.getByRole('button', { name: '创建 3 个环境' }).click();
+  await waitFor(async () => (await mainPage.evaluate(() => window.vela.bootstrap())).profiles.filter((p) => p.name.startsWith('批量QA ')).length === 3, 'batch profiles created', 10000, 150);
+  await waitFor(async () => (await mainPage.getByRole('dialog', { name: '批量新建环境' }).count()) === 0, 'batch dialog closed', 5000, 100);
+  const afterBatchData = await mainPage.evaluate(() => window.vela.bootstrap());
+  const batchProfiles = afterBatchData.profiles.filter((p) => /^批量QA \d\d$/.test(p.name)).sort((a, b) => a.name.localeCompare(b.name));
+  assert.equal(batchProfiles.length, 3);
+  for (const p of batchProfiles) {
+    assert.equal(p.group, '自动化组');
+    assert.equal(p.fingerprint.os, 'windows');
+    assert.equal(p.fingerprint.timezone, 'America/Los_Angeles');
+    assert.equal(p.fingerprint.languages[0], 'en-US');
+    assert.equal(p.fingerprint.geoEnabled, true);
+    assert.ok(Math.abs(p.fingerprint.latitude - 34.0522) < 0.001);
+    assert.ok(Math.abs(p.fingerprint.longitude + 118.2437) < 0.001);
+  }
+  assert.equal(new Set(batchProfiles.map((p) => p.proxyId)).size, 2, 'rotation should use both tested proxies');
+  assert.equal(new Set(batchProfiles.map((p) => p.fingerprint.gpuRenderer)).size, 3, 'GPU profiles should be staggered');
+  assert.equal(new Set(batchProfiles.map((p) => p.fingerprint.screenWidth + 'x' + p.fingerprint.screenHeight)).size, 3);
+  assert.equal(new Set(batchProfiles.map((p) => p.fingerprint.cpuCores)).size, 3);
+  assert.ok(afterBatchData.activities.some((a) => a.message === '已批量创建 3 个环境'));
+  ok('batch creation builds distinct, proxy-matched environments through the modal UI');
 
   // ---- backup merge keeps credentials and creates new ids ----
   const mergeResult = await electronApp.evaluate(async () => {

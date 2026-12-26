@@ -399,6 +399,16 @@
 .ed-proxy-summary code { min-width: 0; font-size: 11px; color: var(--text-2); overflow-wrap: anywhere; user-select: text; }
 .ed-proxy-summary__auth { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-3); }
 .ed-proxy-empty { font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+.ed-exit-match { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--violet) 24%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--violet) 8%, transparent); }
+.ed-exit-match__icon { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; color: var(--violet); background: color-mix(in srgb, var(--violet) 15%, transparent); }
+.ed-exit-match__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ed-exit-match__copy strong { font-size: 12px; font-weight: 680; color: var(--text); }
+.ed-exit-match__copy span { font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
+.ed-exit-match .ui-btn { flex-shrink: 0; height: 30px; padding: 0 10px; border-radius: 8px; }
+.ed-exit-match.is-matched { border-color: color-mix(in srgb, var(--success) 24%, transparent); background: var(--success-soft); }
+.ed-exit-match.is-matched .ed-exit-match__icon { color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); }
+.ed-exit-hint { display: flex; align-items: center; gap: 7px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+.ed-exit-hint svg { flex-shrink: 0; }
 .ed-proto-tag { display: inline-flex; align-items: center; flex-shrink: 0; height: 20px; padding: 0 6px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .03em; }
 .ed-proto-tag--http { background: var(--cyan-soft); color: var(--cyan); }
 .ed-proto-tag--https { background: var(--accent-soft); color: var(--accent-text); }
@@ -656,4 +666,20 @@
   .prx-item, .env-running i, .env-head__runtime i { animation: none !important; }
   .env-card, .env-card::before, .env-card::after, .prx-item, .act-node, .ed-swatch__circle, .ed-os-card, .ed-pill, .ed-tab { transition: none !important; }
   .env-card:hover, .prx-item:hover, .env-row:hover .act-node, .act-row:hover .act-node, .ed-swatch:hover .ed-swatch__circle, .ed-os-card:hover, .ed-pill:hover { transform: none !important; }
+}
+
+/* ----------------------------- 批量新建环境弹窗 ----------------------------- */
+.env-bc { display: flex; flex-direction: column; gap: 11px; }
+.env-bc-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; }
+.env-bc .ui-field { min-width: 0; }
+.env-bc .ui-segmented { width: 100%; }
+.env-bc-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.env-bc-toggle > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.env-bc-toggle strong { font-size: 12.5px; font-weight: 680; color: var(--text); }
+.env-bc-toggle span { font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
+.env-bc-toggle .ui-toggle__label { display: none; }
+.env-bc-summary { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-2); font-size: 12px; line-height: 1.6; }
+.env-bc-summary svg { flex-shrink: 0; color: var(--accent-text); margin-top: 2px; }
+@media (max-width: 560px) {
+  .env-bc-row { grid-template-columns: 1fr; }
 }

@@ -3,7 +3,7 @@ import type { MenuItemConstructorOptions, OpenDialogOptions, SaveDialogOptions }
 import path from 'node:path';
 import fs from 'node:fs';
 import type {
-  AppInfo, AppSettings, BootstrapData, ProfileInput, ProxyCheckResult, ProxyInput, UpdateStatus
+  AppInfo, AppSettings, BatchCreateOptions, BootstrapData, ProfileInput, ProxyCheckResult, ProxyInput, UpdateStatus
 } from '../shared/types';
 import { APP_REPO_URL, OS_LABELS } from '../shared/presets';
 import { Store } from './store';
@@ -177,6 +177,11 @@ function registerIpc(): void {
   });
   ipcMain.handle('profiles:launch', async (_event, id: string, options?: { diagnostic?: boolean }) => {
     const result = await manager.launch(id, options || {});
+    broadcastData();
+    return result;
+  });
+  ipcMain.handle('profiles:createBatch', async (_event, options: BatchCreateOptions) => {
+    const result = store.createProfilesBatch(options);
     broadcastData();
     return result;
   });

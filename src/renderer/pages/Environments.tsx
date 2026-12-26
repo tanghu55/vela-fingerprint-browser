@@ -3,16 +3,16 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  AppWindow, Check, Clock3, Copy, Eraser, Globe2, Laptop, Layers, LayoutGrid, List,
-  Loader2, Minus, Monitor, MoreHorizontal, Network, Play, Plus, Power, RefreshCw, Search, ShieldCheck,
+  AppWindow, Check, Clock3, Copy, CopyPlus, Eraser, Globe2, Laptop, Layers, LayoutGrid, List,
+  Loader2, Minus, Monitor, MoreHorizontal, Network, Play, Plus, Power, RefreshCw, Search, ShieldCheck, Sparkles,
   SquarePen, Terminal, Trash2, X
 } from 'lucide-react';
 import type { FingerprintProfile, OsPlatform } from '../../shared/types';
 import {
-  computeProfileHealth, OS_LABELS, TIMEZONE_OPTIONS, themeColors
+  computeProfileHealth, GROUP_SUGGESTIONS, OS_LABELS, TIMEZONE_OPTIONS, themeColors
 } from '../../shared/presets';
 import { useApp } from '../state/AppContext';
-import { Button, EmptyState, IconButton, Segmented, cx } from '../components/ui';
+import { Button, EmptyState, Field, IconButton, Input, Modal, Segmented, Toggle, cx } from '../components/ui';
 import { ProfileAvatar } from '../components/ProfileAvatar';
 import { formatDateTime, formatRelativeTime } from '../lib/format';
 import './envs.css';
@@ -117,10 +117,20 @@ export function EnvironmentsPage() {
   const [batch, setBatch] = useState<BatchState>({ active: false, done: 0, total: 0, current: null });
   const [batchDeleting, setBatchDeleting] = useState(false);
   const [closingAll, setClosingAll] = useState(false);
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [batchCreating, setBatchCreating] = useState(false);
+  const [batchCount, setBatchCount] = useState(5);
+  const [batchPrefix, setBatchPrefix] = useState('新环境');
+  const [batchGroup, setBatchGroup] = useState('未分组');
+  const [batchOs, setBatchOs] = useState<OsPlatform>('macos');
+  const [batchProxyMode, setBatchProxyMode] = useState<'none' | 'rotate'>('none');
+  const [batchRandomize, setBatchRandomize] = useState(true);
+  const [batchSyncRegion, setBatchSyncRegion] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const runningSet = useMemo(() => new Set(data.runningIds), [data.runningIds]);
   const proxyById = useMemo(() => new Map(data.proxies.map((proxy) => [proxy.id, proxy])), [data.proxies]);
+  const testedProxies = useMemo(() => data.proxies.filter((proxy) => proxy.lastCheck?.ok), [data.proxies]);
   const isRunning = (profile: FingerprintProfile) => runningSet.has(profile.id) || profile.status === 'running';
 
   const { groups, groupCounts } = useMemo(() => {
@@ -281,6 +291,41 @@ export function EnvironmentsPage() {
       toast(errorText(error, '关闭全部环境失败，请稍后重试'), 'error');
     } finally {
       setClosingAll(false);
+    }
+  };
+
+  const openBatchCreate = () => {
+    if (batchCreating || batchDeleting) return;
+    setBatchCount(5);
+    setBatchPrefix('新环境');
+    setBatchGroup(activeGroup || '未分组');
+    setBatchOs('macos');
+    setBatchProxyMode(testedProxies.length > 0 ? 'rotate' : 'none');
+    setBatchRandomize(true);
+    setBatchSyncRegion(true);
+    setBatchOpen(true);
+  };
+
+  const handleCreateBatch = async () => {
+    if (batchCreating) return;
+    setBatchCreating(true);
+    try {
+      const result = await window.vela.profiles.createBatch({
+        count: batchCount,
+        namePrefix: batchPrefix.trim() || '新环境',
+        group: batchGroup.trim() || '未分组',
+        os: batchOs,
+        proxyMode: batchProxyMode,
+        randomizeHardware: batchRandomize,
+        syncRegion: batchSyncRegion
+      });
+      const proxyNote = result.proxiesAssigned > 0 ? `，已为 ${result.proxiesAssigned} 个环境绑定代理` : '';
+      toast(`已批量创建 ${result.created.length} 个环境${proxyNote}`, 'success');
+      setBatchOpen(false);
+    } catch (error) {
+      toast(errorText(error, '批量创建环境失败，请稍后重试'), 'error');
+    } finally {
+      setBatchCreating(false);
     }
   };
 
@@ -450,6 +495,9 @@ export function EnvironmentsPage() {
                 全部关闭
               </Button>
             )}
+            <Button variant="secondary" size="lg" icon={<CopyPlus size={16} />} disabled={batchCreating || batchDeleting} onClick={openBatchCreate}>
+              批量新建
+            </Button>
             <Button variant="primary" size="lg" icon={<Plus />} onClick={() => openEnvEditor(null)}>导入/新建环境</Button>
           </div>
         </header>
@@ -535,9 +583,9 @@ export function EnvironmentsPage() {
                   const fp = profile.fingerprint;
                   const running = isRunning(profile);
                   const selected = selectedIds.has(profile.id);
-                  const health = computeProfileHealth(profile);
-                  const passedCount = health.checks.filter((check) => check.ok).length;
                   const proxy = profile.proxyId ? proxyById.get(profile.proxyId) : undefined;
+                  const health = computeProfileHealth(profile, proxy);
+                  const passedCount = health.checks.filter((check) => check.ok).length;
                   const busyKind = busy[profile.id];
                   const launching = busyKind === 'launch';
                   const diagnosing = busyKind === 'diagnostic';
@@ -674,8 +722,8 @@ export function EnvironmentsPage() {
                       const fp = profile.fingerprint;
                       const running = isRunning(profile);
                       const selected = selectedIds.has(profile.id);
-                      const health = computeProfileHealth(profile);
                       const proxy = profile.proxyId ? proxyById.get(profile.proxyId) : undefined;
+                      const health = computeProfileHealth(profile, proxy);
                       const busyKind = busy[profile.id];
                       const launching = busyKind === 'launch';
                       const diagnosing = busyKind === 'diagnostic';
@@ -824,6 +872,94 @@ export function EnvironmentsPage() {
         </AnimatePresence>,
         document.body
       )}
+
+      <Modal
+        open={batchOpen}
+        onClose={() => { if (!batchCreating) setBatchOpen(false); }}
+        title="批量新建环境"
+        subtitle="批量创建独立环境：自动编号、错开硬件参数，并按已检测代理轮流分配出口。"
+        size="md"
+        footer={
+          <>
+            <Button variant="secondary" disabled={batchCreating} onClick={() => setBatchOpen(false)}>取消</Button>
+            <Button variant="primary" icon={<Plus size={15} />} loading={batchCreating} onClick={() => { void handleCreateBatch(); }}>
+              创建 {batchCount} 个环境
+            </Button>
+          </>
+        }
+      >
+        <div className="env-bc">
+          <div className="env-bc-row">
+            <Field label="创建数量" htmlFor="bc-count" hint="一次最多创建 30 个环境。">
+              <Input
+                id="bc-count" type="number" min={1} max={30} value={batchCount}
+                onChange={(event) => setBatchCount(Math.max(1, Math.min(30, Math.floor(Number(event.target.value) || 1))))}
+              />
+            </Field>
+            <Field label="名称前缀" htmlFor="bc-prefix" hint="自动编号为「前缀 01」「前缀 02」…">
+              <Input id="bc-prefix" value={batchPrefix} maxLength={40} placeholder="新环境" onChange={(event) => setBatchPrefix(event.target.value)} />
+            </Field>
+          </div>
+          <Field label="分组" htmlFor="bc-group" hint="可输入已有分组或新的分组名称。">
+            <Input id="bc-group" list="bc-group-options" value={batchGroup} maxLength={40} placeholder="未分组" onChange={(event) => setBatchGroup(event.target.value)} />
+            <datalist id="bc-group-options">
+              {Array.from(new Set([...GROUP_SUGGESTIONS, ...groups, batchGroup])).filter(Boolean).map((group) => <option key={group} value={group} />)}
+            </datalist>
+          </Field>
+          <Field label="操作系统预设" hint="决定各环境的 UA、平台标识、显卡池与分辨率池。">
+            <Segmented<OsPlatform>
+              full
+              value={batchOs}
+              onChange={setBatchOs}
+              options={[
+                { value: 'macos', label: 'macOS', icon: <Laptop size={14} /> },
+                { value: 'windows', label: 'Windows 11', icon: <Monitor size={14} /> },
+                { value: 'linux', label: 'Ubuntu Linux', icon: <Terminal size={14} /> }
+              ]}
+            />
+          </Field>
+          <Field
+            label="代理分配"
+            hint={testedProxies.length > 0 ? `将轮流绑定 ${testedProxies.length} 个已检测成功的代理节点。` : '暂无已检测成功的代理；请先在代理池测试节点，或选择不绑定。'}
+          >
+            <Segmented<'none' | 'rotate'>
+              full
+              value={batchProxyMode}
+              onChange={setBatchProxyMode}
+              options={[
+                { value: 'none', label: '不绑定代理' },
+                ...(testedProxies.length > 0 ? [{ value: 'rotate' as const, label: `轮换 ${testedProxies.length} 个代理` }] : [])
+              ]}
+            />
+          </Field>
+          {batchProxyMode === 'rotate' && testedProxies.length > 0 && (
+            <div className="env-bc-toggle">
+              <div>
+                <strong>按代理出口自动匹配地区</strong>
+                <span>按每个代理的国家/州省自动配置语言、时区与地理位置坐标，并启用坐标模拟。</span>
+              </div>
+              <Toggle checked={batchSyncRegion} onChange={setBatchSyncRegion} label="按代理出口自动匹配地区" />
+            </div>
+          )}
+          <div className="env-bc-toggle">
+            <div>
+              <strong>自动错开硬件参数</strong>
+              <span>错开显卡、分辨率、CPU、内存与 DPR；关闭后全部使用所选系统的默认硬件。</span>
+            </div>
+            <Toggle checked={batchRandomize} onChange={setBatchRandomize} label="自动错开硬件参数" />
+          </div>
+          <div className="env-bc-summary">
+            <Sparkles size={15} aria-hidden="true" />
+            <span>
+              将创建 {batchCount} 个 {OS_LABELS[batchOs]} 环境
+              {batchProxyMode === 'rotate' && testedProxies.length > 0
+                ? `，轮流绑定 ${Math.min(batchCount, testedProxies.length)} 个已检测代理${batchSyncRegion ? '并自动匹配出口地区' : ''}`
+                : '，不绑定代理'}
+              {batchRandomize ? '，硬件参数自动错开' : ''}。
+            </span>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

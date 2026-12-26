@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type {
-  ActivityEntry, ActivityType, AppSettings, AppTheme, FingerprintConfig, FingerprintProfile,
+  ActivityEntry, ActivityType, AppSettings, AppTheme, BatchCreateOptions, BatchCreateResult, FingerprintConfig, FingerprintProfile,
   ProfileInput, ProxyCheckResult, ProxyEndpoint, ProxyInput, ProxyProtocol, SearchEngine
 } from '../shared/types';
 import {
-  CHROME_MAJOR, COLOR_THEMES, OS_LABELS, defaultTimezoneForLanguage, generateFingerprint,
-  generateSeed, gpusForOs, languageOption, platformFor, uaFor
+  CHROME_MAJOR, COLOR_THEMES, CPU_OPTIONS, MEMORY_OPTIONS, OS_LABELS, RESOLUTION_OPTIONS, defaultTimezoneForLanguage, generateFingerprint,
+  generateSeed, gpusForOs, languageOption, platformFor, regionPresetForProxyCheck, uaFor
 } from '../shared/presets';
 import { normalizeChromeVersion } from './fingerprints';
 
@@ -379,6 +379,83 @@ export class Store {
     this.addActivityRaw('create', '已创建环境「' + name + '」', OS_LABELS[fp.os] + ' · ' + fp.timezone, profile.id);
     this.persist();
     return clone(profile);
+  }
+
+
+  createProfilesBatch(input: BatchCreateOptions): BatchCreateResult {
+    const requested = Number(input && input.count);
+    if (!Number.isFinite(requested) || requested < 1) throw new Error('批量创建数量无效');
+    const count = Math.min(30, Math.round(requested));
+    const os: FingerprintConfig['os'] = input.os === 'windows' || input.os === 'linux' || input.os === 'macos' ? input.os : 'macos';
+    const namePrefix = isNonEmptyString(input.namePrefix) ? input.namePrefix.trim().slice(0, 40) : '新环境';
+    const group = isNonEmptyString(input.group) ? input.group.trim().slice(0, 40) : '未分组';
+    const randomize = Boolean(input.randomizeHardware);
+    const syncRegion = Boolean(input.syncRegion);
+    const proxyMode = input.proxyMode === 'rotate' ? 'rotate' : 'none';
+    const eligibleProxies = proxyMode === 'rotate' ? this.proxies.filter((proxy) => proxy.lastCheck?.ok) : [];
+    const gpuPool = gpusForOs(os);
+    const dprPool = os === 'macos' ? [2] : os === 'windows' ? [1, 1.25, 1.5] : [1];
+    const pickOffset = (size: number) => (size > 0 ? crypto.randomInt(size) : 0);
+    const gpuOffset = randomize ? pickOffset(gpuPool.length) : 0;
+    const resolutionOffset = randomize ? pickOffset(RESOLUTION_OPTIONS.length) : 0;
+    const cpuOffset = randomize ? pickOffset(CPU_OPTIONS.length) : 0;
+    const memoryOffset = randomize ? pickOffset(MEMORY_OPTIONS.length) : 0;
+    const dprOffset = randomize ? pickOffset(dprPool.length) : 0;
+    const proxyOffset = eligibleProxies.length ? pickOffset(eligibleProxies.length) : 0;
+    const colorOffset = pickOffset(COLOR_THEMES.length);
+    const now = new Date().toISOString();
+    const names = new Set(this.profiles.map((profile) => profile.name));
+    const created: FingerprintProfile[] = [];
+    let proxiesAssigned = 0;
+
+    for (let index = 0; index < count; index++) {
+      const fingerprint = generateFingerprint(os);
+      if (randomize) {
+        const gpu = gpuPool[(gpuOffset + index) % gpuPool.length];
+        const resolution = RESOLUTION_OPTIONS[(resolutionOffset + index) % RESOLUTION_OPTIONS.length];
+        if (gpu) { fingerprint.gpuVendor = gpu.vendor; fingerprint.gpuRenderer = gpu.renderer; }
+        fingerprint.screenWidth = resolution.width;
+        fingerprint.screenHeight = resolution.height;
+        fingerprint.cpuCores = CPU_OPTIONS[(cpuOffset + index) % CPU_OPTIONS.length];
+        fingerprint.memoryGb = MEMORY_OPTIONS[(memoryOffset + index) % MEMORY_OPTIONS.length];
+        fingerprint.devicePixelRatio = dprPool[(dprOffset + index) % dprPool.length];
+      }
+      let proxyId: string | null = null;
+      if (eligibleProxies.length) {
+        const proxy = eligibleProxies[(proxyOffset + index) % eligibleProxies.length];
+        proxyId = proxy.id;
+        proxiesAssigned++;
+        if (syncRegion) {
+          const preset = regionPresetForProxyCheck(proxy.lastCheck);
+          if (preset) {
+            const language = languageOption(preset.language);
+            fingerprint.languages = [...language.languages];
+            fingerprint.timezone = preset.timezone;
+            fingerprint.geoEnabled = true;
+            fingerprint.latitude = preset.latitude;
+            fingerprint.longitude = preset.longitude;
+          }
+        }
+      }
+      const baseName = namePrefix + ' ' + String(index + 1).padStart(2, '0');
+      const name = uniqueName(baseName, names);
+      names.add(name);
+      created.push({
+        id: newId(), name, group, note: '',
+        colorTheme: COLOR_THEMES[(colorOffset + index) % COLOR_THEMES.length].id,
+        seed: generateSeed(), status: 'idle', createdAt: now, updatedAt: now,
+        fingerprint, proxyId, startupUrls: [], extensions: [], searchEngine: 'bing'
+      });
+    }
+
+    this.profiles.unshift(...created);
+    const proxyDetail = proxyMode === 'rotate'
+      ? (eligibleProxies.length ? '已轮换绑定 ' + proxiesAssigned + ' 个已检测代理' : '未绑定代理（没有已检测成功的节点）')
+      : '未绑定代理';
+    const detail = '前缀「' + namePrefix + '」· ' + OS_LABELS[os] + ' · ' + proxyDetail + (randomize ? ' · 硬件参数自动错开' : '');
+    this.addActivityRaw('create', '已批量创建 ' + created.length + ' 个环境', detail);
+    this.persist();
+    return { created: clone(created), proxiesAssigned };
   }
 
   removeProfile(id: string): void {

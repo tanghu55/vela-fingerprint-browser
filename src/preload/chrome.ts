@@ -16,6 +16,7 @@ const bridge: VelaBridge = {
   onUpdateStatus: (listener) => subscribe<UpdateStatus>('update:status', listener),
   profiles: {
     save: (input) => invoke('profiles:save', input),
+    createBatch: (options) => invoke('profiles:createBatch', options),
     remove: (id) => invoke('profiles:remove', id),
     clone: (id) => invoke('profiles:clone', id),
     launch: (id, options) => invoke('profiles:launch', id, options),

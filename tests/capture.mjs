@@ -27,6 +27,11 @@ try {
   // Enrich the demo state with one real, locally hosted proxy node (no external server details are shown).
   const savedProxy = await main.evaluate((p) => window.vela.proxies.save({ name: '洛杉矶住宅 · 主线路', protocol: 'http', host: p.host, port: p.port, username: p.username, password: p.password }), { host: proxy.host, port: proxy.port, username: proxy.username, password: proxy.password });
   await main.evaluate((input) => window.vela.proxies.test(input), { id: savedProxy.id, name: savedProxy.name, protocol: savedProxy.protocol, host: savedProxy.host, port: savedProxy.port, username: savedProxy.username });
+  // Deterministic demo exit region for the screenshots (the real proxy test above already ran).
+  await app.evaluate((_e, payload) => {
+    const store = globalThis.__velaTest?.store;
+    if (store) store.setProxyCheck(payload.id, { ok: true, ip: '203.0.113.24', countryCode: 'US', country: 'United States', region: 'California', city: 'Los Angeles', flag: '🇺🇸', latencyMs: 42, checkedAt: new Date().toISOString() });
+  }, { id: savedProxy.id });
   const state = await main.evaluate(() => window.vela.bootstrap());
   const us = state.profiles.find((p) => p.name.includes('北美')) || state.profiles[0];
   await main.evaluate(async (payload) => { const b = await window.vela.bootstrap(); const p = b.profiles.find((x) => x.id === payload.id); await window.vela.profiles.save({ ...p, proxyId: payload.proxyId }); }, { id: us.id, proxyId: savedProxy.id });
@@ -55,6 +60,19 @@ try {
   await sleep(1100);
   await main.screenshot({ path: path.join(outDir, 'editor.png') });
   console.log('saved editor.png');
+  await main.getByRole('tab', { name: '网络与隐私' }).click();
+  await sleep(600);
+  await main.selectOption('#ed-proxy', savedProxy.id);
+  await sleep(600);
+  await main.screenshot({ path: path.join(outDir, 'editor-network.png') });
+  console.log('saved editor-network.png');
+  await main.keyboard.press('Escape');
+  await sleep(400);
+
+  await main.getByRole('button', { name: '批量新建' }).click();
+  await sleep(700);
+  await main.screenshot({ path: path.join(outDir, 'batch-create.png') });
+  console.log('saved batch-create.png');
   await main.keyboard.press('Escape');
   await sleep(400);
 

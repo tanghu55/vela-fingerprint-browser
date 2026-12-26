@@ -16,7 +16,7 @@ import type {
 import {
   applyOsPreset, COLOR_THEMES, computeProfileHealth, CPU_OPTIONS, defaultTimezoneForLanguage,
   DPR_OPTIONS, generateFingerprint, generateSeed, gpusForOs, GROUP_SUGGESTIONS, LANGUAGE_OPTIONS,
-  languageOption, MEMORY_OPTIONS, normalizeHttpUrl, OS_LABELS, platformFor, RESOLUTION_OPTIONS,
+  languageOption, MEMORY_OPTIONS, normalizeHttpUrl, OS_LABELS, platformFor, regionPresetForProxyCheck, regionPresetLabel, RESOLUTION_OPTIONS,
   SEARCH_ENGINES, themeColors, TIMEZONE_OPTIONS, uaFor
 } from '../../shared/presets';
 import { useApp } from '../state/AppContext';
@@ -274,6 +274,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
   const [touched, setTouched] = useState<Partial<Record<TouchKey, boolean>>>({});
   const [pickingExt, setPickingExt] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [proxySyncing, setProxySyncing] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -295,6 +296,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     setTouched({});
     setPickingExt(false);
     setCopied(false);
+    setProxySyncing(false);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     // Only reinitialise when the editor opens or switches to another profile.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -335,6 +337,16 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
   const trimmedName = form.name.trim();
   const selectedProxy = form.proxyId ? data.proxies.find((proxy) => proxy.id === form.proxyId) ?? null : null;
   const proxyValue = selectedProxy?.id ?? '';
+  const exitRegionPreset = selectedProxy ? regionPresetForProxyCheck(selectedProxy.lastCheck) : null;
+  const exitLanguageAligned = exitRegionPreset
+    ? fp.timezone === exitRegionPreset.timezone && languageOption(fp.languages[0] ?? '').value === exitRegionPreset.language
+    : false;
+  const exitGeoAligned = exitRegionPreset
+    ? fp.geoEnabled && Math.abs(Number(form.latitude) - exitRegionPreset.latitude) < 0.05 && Math.abs(Number(form.longitude) - exitRegionPreset.longitude) < 0.05
+    : false;
+  const exitRegionMatched = exitLanguageAligned && exitGeoAligned;
+  const exitRegionChecked = Boolean(selectedProxy?.lastCheck?.ok && selectedProxy.lastCheck.countryCode);
+  const exitRegionUnsupported = exitRegionChecked && !exitRegionPreset;
   const activeTheme = COLOR_THEMES.find((theme) => theme.id === form.colorTheme) ?? COLOR_THEMES[0];
   const themeSwatch = themeColors(form.colorTheme);
 
@@ -364,7 +376,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     searchEngine: form.searchEngine
   }), [form, fp, selectedProxy?.id, trimmedName]);
 
-  const health = useMemo(() => computeProfileHealth(previewProfile), [previewProfile]);
+  const health = useMemo(() => computeProfileHealth(previewProfile, selectedProxy), [previewProfile, selectedProxy]);
   const passedChecks = health.checks.filter((check) => check.ok).length;
   const healthTitle = healthTitleOf(health.score);
 
@@ -422,6 +434,49 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
 
   const patchFp = (patch: Partial<FingerprintConfig>) => {
     setForm((previous) => ({ ...previous, fingerprint: { ...previous.fingerprint, ...patch } }));
+  };
+
+
+  const handleSyncProxyRegion = async () => {
+    if (!selectedProxy || proxySyncing) return;
+    setProxySyncing(true);
+    try {
+      let check = selectedProxy.lastCheck;
+      if (!check?.ok || !check.countryCode) {
+        check = await window.vela.proxies.test({
+          id: selectedProxy.id,
+          name: selectedProxy.name,
+          protocol: selectedProxy.protocol,
+          host: selectedProxy.host,
+          port: selectedProxy.port,
+          ...(selectedProxy.username ? { username: selectedProxy.username } : {})
+        });
+        if (!check.ok) {
+          toast('代理出口检测失败：' + (check.error || '无法通过代理建立连接'), 'error');
+          return;
+        }
+      }
+      const preset = regionPresetForProxyCheck(check);
+      if (!preset) {
+        const detected = [check.country, check.region, check.city].filter(Boolean).join(' · ') || '未知地区';
+        toast('已识别出口：' + detected + '，暂无对应地区预设，请手动设置时区与语言', 'info');
+        return;
+      }
+      const language = languageOption(preset.language);
+      patchFp({
+        languages: [...language.languages],
+        timezone: preset.timezone,
+        geoEnabled: true,
+        latitude: preset.latitude,
+        longitude: preset.longitude
+      });
+      updateForm({ latitude: String(preset.latitude), longitude: String(preset.longitude) });
+      toast('已匹配出口地区：' + regionPresetLabel(preset) + ' · ' + preset.timezone + ' · ' + language.label.split('·')[0].trim(), 'success');
+    } catch (error) {
+      toast(errorText(error, '代理出口检测失败，请稍后重试'), 'error');
+    } finally {
+      setProxySyncing(false);
+    }
   };
 
   const markTouched = (key: TouchKey) => {
@@ -1006,6 +1061,47 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                         <section className="ed-block">
                           <SectionHead icon={<Network size={17} />} title="网络出口" description="为当前环境绑定专属代理节点，让账号之间的网络身份彼此隔离。" />
                           <div className="ed-fields">
+                            {selectedProxy ? (
+                              <div className={cx('ed-exit-match', exitRegionMatched && 'is-matched')}>
+                                <span className="ed-exit-match__icon" aria-hidden="true">{exitRegionMatched ? <Check size={15} /> : <Sparkles size={15} />}</span>
+                                <div className="ed-exit-match__copy">
+                                  <strong>
+                                    {exitRegionPreset
+                                      ? '出口地区：' + regionPresetLabel(exitRegionPreset)
+                                      : selectedProxy.lastCheck?.ok
+                                        ? '出口地区：' + [selectedProxy.lastCheck.country, selectedProxy.lastCheck.city].filter(Boolean).join(' · ')
+                                        : selectedProxy.lastCheck
+                                          ? '最近一次出口检测失败'
+                                          : '尚未检测代理出口地区'}
+                                  </strong>
+                                  <span>
+                                    {exitRegionPreset
+                                      ? (exitRegionMatched
+                                          ? '时区、语言与地理位置坐标已与出口地区一致'
+                                          : exitLanguageAligned
+                                            ? '时区与语言已对齐；地理位置未开启或坐标不一致'
+                                            : '一键设置 ' + exitRegionPreset.timezone + ' · ' + languageOption(exitRegionPreset.language).label.split('·')[0].trim() + ' · 对应坐标')
+                                      : exitRegionUnsupported
+                                        ? '已检测到出口，但暂无该地区的一键预设，请手动设置时区、语言与坐标。'
+                                        : '点击右侧按钮测试出口，并自动设置时区、语言与坐标。'}
+                                  </span>
+                                </div>
+                                {!exitRegionUnsupported && (
+                                  <Button
+                                    variant={exitRegionMatched ? 'soft' : 'secondary'}
+                                    size="sm"
+                                    icon={exitRegionMatched ? <Check size={14} /> : <Sparkles size={14} />}
+                                    loading={proxySyncing}
+                                    disabled={exitRegionMatched}
+                                    onClick={() => { void handleSyncProxyRegion(); }}
+                                  >
+                                    {exitRegionMatched ? '已匹配' : exitRegionPreset ? '一键匹配' : '测试出口并匹配'}
+                                  </Button>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="ed-exit-hint"><Info size={14} aria-hidden="true" /><span>选择代理后，可按出口地区一键匹配时区、语言与坐标。</span></div>
+                            )}
                             <Field
                               label="代理节点" htmlFor="ed-proxy"
                               hint={selectedProxy ? `已选择「${selectedProxy.name}」，该节点将作为此环境的网络出口。` : '直连将使用本机网络出口，建议为需要隔离的环境分配独立代理。'}

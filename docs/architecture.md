@@ -60,10 +60,10 @@ Vela 是一个 Electron 多进程应用：
 | 模块 | 职责 |
 | --- | --- |
 | src/main/index.ts | 应用生命周期、单实例锁、数据目录解析、主窗口创建、IPC 注册、状态广播、备份导出 / 导入编排、代理测试入口。启动时设置 app.setName('Vela') 并追加 disable-blink-features=AutomationControlled。 |
-| src/main/store.ts | vela-data.json 读写与规范化：环境档案、代理端点、活动日志、设置；代理密码优先 safeStorage 加密，否则使用本机密钥 AES-256-GCM。 |
+| src/main/store.ts | vela-data.json 读写与规范化：环境档案、代理端点、活动日志、设置；`createProfilesBatch` 批量生成独立环境并按检测成功的代理轮换；代理密码优先 safeStorage 加密，否则使用本机密钥 AES-256-GCM。 |
 | src/main/browser.ts | 浏览上下文与标签（WebContentsView）管理；按环境创建持久分区并生成指纹预加载；安装会话钩子（追踪器拦截、请求头改写、权限、下载）；代理设置、WebRTC 策略与浏览数据清理。 |
 | src/main/fingerprints.ts | buildFingerprintScript(profile) 生成自包含指纹脚本；buildClientHintHeaders 与 buildAcceptLanguageHeader 生成请求头；buildUserAgentMetadata 提供 UA 元数据。 |
-| src/main/proxy.ts | 为一次测速创建临时内存会话，按 HTTP / HTTPS / SOCKS5 与账密配置代理，经代理访问 https://ipwho.is/ 获取出口 IP、国家 / 地区 / 城市、旗帜与往返延迟。 |
+| src/main/proxy.ts | 为一次测速创建临时内存会话，按 HTTP / HTTPS / SOCKS5 与账密配置代理，经代理访问 https://ipwho.is/ 获取出口 IP、国家代码 / 国家 / 地区 / 城市、旗帜与往返延迟。 |
 | src/main/backup.ts | 备份信封的加密与解密（encryptBackup / decryptBackup / isEncryptedEnvelope）以及 BackupError。 |
 | src/main/updater.ts | UpdateManager：自动 / 手动检查、版本比较、资产选择、SHA-256 获取与校验、临时 .part 文件下载、后台更新助手脚本。 |
 | src/preload/chrome.ts | window.vela 桥实现，纯转发 ipcRenderer.invoke 与事件订阅。 |
@@ -191,3 +191,12 @@ UpdateManager 的状态机：idle → checking → available / not-available / e
 - **追踪器拦截是域名级黑名单**：覆盖常见分析与广告域名，不是完整过滤规则引擎，也不拦截第一方统计。
 - **数据删除语义**：清除数据会清空分区的存储、缓存与登录状态；删除环境只移除配置记录并关闭窗口，不自动删除磁盘上的 Chromium 分区目录。
 - **不提供绝对匿名保证**：代理出口、指纹一致性、账号行为与目标网站的风控策略共同决定结果，Vela 只让环境隔离与常见指纹面处于用户可控、可复现的状态。
+
+### 10.3 代理出口与指纹协同（v1.2.0）
+
+- **地区预设解析**：`src/shared/presets.ts` 的 `REGION_PRESETS` 将 ISO 国家代码映射到语言、时区与主要城市坐标；美国、加拿大、澳大利亚、巴西、俄罗斯支持按州/省名称选择更精确的时区，解析入口为 `regionPresetForProxyCheck`。
+- **测速结果落盘**：`proxy.ts` 把 ipwho.is 的 `country_code` 规范化为 ISO 3166-1 alpha-2 后写入 `ProxyCheckResult.countryCode`，随 `setProxyCheck` 持久化；旧数据缺少国家代码时，环境编辑器会先重新测试再匹配。
+- **一键匹配**：环境编辑器「网络与隐私」在选择代理后展示出口地区卡片；`handleSyncProxyRegion` 在已有有效测速时直接套用预设，否则调用 `window.vela.proxies.test`（复用主进程保存的代理凭据），随后写入语言列表、时区、`geoEnabled`、坐标与表单值。手工修改语言/时区会使卡片回到未匹配状态。
+- **一致性评分**：`computeProfileHealth(profile, proxy)` 在代理出口地区已知时追加「代理地区与指纹一致」检查；仪表盘、环境卡片、表格与编辑器预览均传入对应代理。未知地区不会新增检查项，保持旧环境评分不变。
+- **批量创建**：`profiles:createBatch` → `Store.createProfilesBatch`，一次生成 1–30 个环境，命名自动编号并避重；按随机起点循环分配 GPU、分辨率、CPU、内存与 DPR（保证同批内尽量不重复）；在已测速成功的代理中轮换，启用地区同步时为每个代理套用对应预设；只写入一次数据文件与一条活动日志，不自动启动窗口。
+- **边界**：地区匹配是主要城市级近似，不是代理服务器精确定位；未收录的国家提示手动设置。地理坐标模拟仅在 `geoEnabled` 时对页面生效。
