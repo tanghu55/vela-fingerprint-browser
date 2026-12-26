@@ -49,6 +49,7 @@ export interface VelaBridge {
     stop(): Promise<void>;
     home(): Promise<void>;
     openDiagnostic(): Promise<void>;
+    showSpaces(): Promise<void>;
     showMenu(): Promise<void>;
     clearData(): Promise<void>;
     closeWindow(): Promise<void>;

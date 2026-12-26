@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { BrandMark } from './components/BrandMark';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Sidebar } from './components/Sidebar';
@@ -21,7 +21,7 @@ function BootScreen() {
         <div className="boot__mark"><BrandMark size={60} /></div>
         <div className="boot__word">Vela<span>.</span></div>
         <div className="boot__line" aria-hidden="true" />
-        <span className="boot__sub">正在校准星帆 · 准备隔离环境</span>
+        <span className="boot__sub">正在打开工作台</span>
       </div>
     </div>
   );
@@ -94,8 +94,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppShell />
-    </AppProvider>
+    <MotionConfig reducedMotion="user">
+      <AppProvider>
+        <AppShell />
+      </AppProvider>
+    </MotionConfig>
   );
 }

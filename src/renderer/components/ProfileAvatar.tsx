@@ -17,9 +17,9 @@ export function ProfileAvatar({ name, colorTheme, size = 46, radius, running, cl
     width: size,
     height: size,
     borderRadius: radius ?? Math.round(size * 0.31),
-    fontSize: Math.max(13, Math.round(size * 0.4)),
-    background: 'linear-gradient(140deg, ' + colors.from + ' 0%, ' + colors.via + ' 48%, ' + colors.to + ' 100%)',
-    ['--pa-glow' as string]: colors.via + '66'
+    fontSize: Math.max(10, Math.round(size * 0.39)),
+    ['--avatar-hue' as string]: colors.via,
+    ['--avatar-deep' as string]: colors.to
   };
   return (
     <span className={'pa' + (className ? ' ' + className : '')} style={style} aria-hidden="true">

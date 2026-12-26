@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle, ArrowUpRight, Check, CheckCircle2, CloudDownload, Database, Download, ExternalLink,
@@ -725,6 +725,21 @@ function AboutSection() {
 /* --------------------------------- Settings -------------------------------- */
 export function Settings() {
   const [tab, setTab] = useState<SettingsTab>('appearance');
+  const tabRefs = useRef(new Map<SettingsTab, HTMLButtonElement>());
+
+  function moveTab(event: ReactKeyboardEvent<HTMLButtonElement>, current: SettingsTab) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const currentIndex = TABS.findIndex((item) => item.key === current);
+    const nextIndex = event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? TABS.length - 1
+        : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+    const next = TABS[nextIndex].key;
+    setTab(next);
+    window.requestAnimationFrame(() => tabRefs.current.get(next)?.focus());
+  }
 
   return (
     <div className="settings-page">
@@ -743,7 +758,12 @@ export function Settings() {
                 aria-controls="settings-panel"
                 tabIndex={active ? 0 : -1}
                 className={cx('settings-tab', active && 'is-active')}
+                ref={(element) => {
+                  if (element) tabRefs.current.set(item.key, element);
+                  else tabRefs.current.delete(item.key);
+                }}
                 onClick={() => setTab(item.key)}
+                onKeyDown={(event) => moveTab(event, item.key)}
               >
                 <Icon size={16} strokeWidth={2} /><span>{item.label}</span>
               </button>

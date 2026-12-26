@@ -3,24 +3,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, Moon, Sun } from 'lucide-react';
 import { APP_REPO_URL } from '../../shared/presets';
 import { useApp, useAppShell } from '../state/AppContext';
-import type { PageKey } from '../state/AppContext';
+import { QuickOpen } from './QuickOpen';
 import { GithubIcon } from '../shell/icons';
 import { hasPendingUpdate, versionText } from '../shell/update';
 import { cx, IconButton } from './ui';
 
-const PAGE_META: Record<PageKey, { title: string; eyebrow: string }> = {
-  dashboard: { title: '工作台', eyebrow: 'OVERVIEW' },
-  environments: { title: '环境管理', eyebrow: 'IDENTITIES' },
-  proxies: { title: '代理池', eyebrow: 'PROXY NETWORK' },
-  activity: { title: '活动日志', eyebrow: 'ACTIVITY LOG' },
-  settings: { title: '设置', eyebrow: 'PREFERENCES' }
-};
-
 export function Topbar() {
-  const { data, page, resolvedTheme, openUpdateCenter, openExternal, toast } = useApp();
+  const { data, resolvedTheme, openUpdateCenter, openExternal, toast } = useApp();
   const { patchSettings } = useAppShell();
   const [themeBusy, setThemeBusy] = useState(false);
-  const meta = PAGE_META[page] ?? PAGE_META.dashboard;
   const status = data.updateStatus;
   const pending = hasPendingUpdate(status);
   const nextTheme: 'dark' | 'light' = resolvedTheme === 'dark' ? 'light' : 'dark';
@@ -45,17 +36,11 @@ export function Topbar() {
   }
 
   return (
-    <header className={cx('topbar', page !== 'dashboard' && 'topbar--compact')}>
-      {page === 'dashboard' && (
-        <div className="topbar__heading">
-          <div className="topbar__eyebrow"><span className="topbar__eyebrow-dash" aria-hidden="true" />{meta.eyebrow}</div>
-          <h1 className="topbar__title">{meta.title}</h1>
-        </div>
-      )}
-
+    <header className="topbar">
+      <QuickOpen />
       <div className="topbar__actions">
         <IconButton
-          variant="outline"
+          variant="ghost"
           label="打开 GitHub 仓库"
           className="topbar__btn"
           onClick={() => openExternal(repoUrl)}
@@ -63,7 +48,7 @@ export function Topbar() {
           <GithubIcon size={17} />
         </IconButton>
         <IconButton
-          variant="outline"
+          variant="ghost"
           label={'切换到' + themeLabel}
           className="topbar__btn"
           disabled={themeBusy}
@@ -84,7 +69,7 @@ export function Topbar() {
         </IconButton>
         <span className="topbar__divider" aria-hidden="true" />
         <IconButton
-          variant="outline"
+          variant="ghost"
           label={updateTitle}
           className={cx('topbar__btn', 'topbar__btn--update', pending && 'has-update')}
           onClick={openUpdateCenter}

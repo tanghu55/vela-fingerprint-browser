@@ -55,6 +55,7 @@ const bridge: VelaBridge = {
     stop: () => invoke('browser:stop'),
     home: () => invoke('browser:home'),
     openDiagnostic: () => invoke('browser:openDiagnostic'),
+    showSpaces: () => invoke('browser:showSpaces'),
     showMenu: () => invoke('browser:showMenu'),
     clearData: () => invoke('browser:clearData'),
     closeWindow: () => invoke('browser:closeWindow'),

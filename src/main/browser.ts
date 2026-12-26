@@ -1,4 +1,4 @@
-import { app, BrowserWindow, WebContentsView, Menu, clipboard, shell, session, nativeTheme } from 'electron';
+import { app, BrowserWindow, WebContentsView, Menu, clipboard, dialog, shell, session, nativeTheme } from 'electron';
 import type { MenuItemConstructorOptions, Session, WebContents, WebContentsView as WebContentsViewType } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -273,7 +273,9 @@ export class BrowserManager {
     const active = this.activeTab(ctx);
     const wc = active && !active.view.webContents.isDestroyed() ? active.view.webContents : undefined;
     const nav = wc ? (wc as unknown as { navigationHistory?: { canGoBack(): boolean; canGoForward(): boolean } }).navigationHistory : undefined;
+    const profile = this.store.peekProfile(ctx.profileId);
     return {
+      space: { name: profile?.name ?? '当前空间', colorTheme: profile?.colorTheme ?? 'aurora' },
       tabs: ctx.tabs.map((t) => this.toTabInfo(ctx, t)),
       activeTabId: ctx.activeTabId,
       theme: this.store.getSettings().theme,
@@ -420,7 +422,7 @@ export class BrowserManager {
       if (target === '__newtab__') {
         tab.isNewTab = true; tab.isDiagnostic = false; tab.url = ''; tab.displayUrl = ''; tab.title = '新标签页';
         this.emitState(ctx);
-        await wc.loadFile(this.rendererFile('newtab.html'), { query: { name: profile.name, theme: this.getResolvedTheme(), engine: profile.searchEngine } });
+        await wc.loadFile(this.rendererFile('newtab.html'), { query: { name: profile.name, theme: this.getResolvedTheme(), color: profile.colorTheme, engine: profile.searchEngine } });
       } else if (target === '__diagnostic__') {
         tab.isNewTab = false; tab.isDiagnostic = true; tab.url = 'vela://diagnostic'; tab.displayUrl = 'vela://diagnostic'; tab.title = '环境自检';
         this.emitState(ctx);
@@ -777,13 +779,45 @@ export class BrowserManager {
     await this.createTab(ctx, '__diagnostic__', { activate: true, focus: true });
   }
 
+  showSpaces(ctx: BrowserContext): void {
+    const profiles = this.store.getProfiles();
+    const items: MenuItemConstructorOptions[] = [];
+    const labelFor = (p: FingerprintProfile) => p.name + (p.group && p.group !== '未分组' ? '  ·  ' + p.group : '');
+    const counts = new Map<string, number>();
+    for (const p of profiles) counts.set(labelFor(p), (counts.get(labelFor(p)) || 0) + 1);
+    for (const live of [true, false]) {
+      const group = profiles.filter(p => this.isRunning(p.id) === live);
+      if (!group.length) continue;
+      if (items.length) items.push({ type: 'separator' });
+      items.push({ label: live ? '已打开的空间' : '打开其他空间', enabled: false });
+      for (const p of group) {
+        const current = p.id === ctx.profileId;
+        const name = labelFor(p);
+        items.push({
+          label: (counts.get(name) || 0) > 1 ? name + '  ·  ' + p.id.slice(-6) : name,
+          type: 'checkbox', checked: current, enabled: !current,
+          click: async () => {
+            if (ctx.closed || ctx.win.isDestroyed()) return;
+            // A window closed while the menu was open must not be relaunched.
+            if (live && !this.isRunning(p.id)) return;
+            const result = await this.launch(p.id);
+            if (!result.ok && !ctx.win.isDestroyed()) {
+              await dialog.showMessageBox(ctx.win, { type: 'warning', message: result.error || '无法打开空间' });
+            }
+          }
+        });
+      }
+    }
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: ctx.win });
+  }
+
   showBrowserMenu(ctx: BrowserContext): void {
     const profile = this.store.getProfile(ctx.profileId);
     if (!profile) return;
     const active = this.activeTab(ctx);
     const items: MenuItemConstructorOptions[] = [
       { label: profile.name, enabled: false },
-      { label: '指纹防护已启用 · ' + OS_LABELS[profile.fingerprint.os], enabled: false },
+      { label: '空间设置 · ' + OS_LABELS[profile.fingerprint.os], enabled: false },
       { type: 'separator' },
       { label: '新建标签页', accelerator: 'CommandOrControl+T', click: () => { void this.createTab(ctx, '__newtab__', { activate: true, focus: true }); } },
       { label: '打开环境自检', click: () => { void this.openDiagnostic(ctx); } },

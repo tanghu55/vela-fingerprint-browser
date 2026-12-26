@@ -3,13 +3,14 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, CircleAlert, CornerDownLeft, Globe, Home, Lock, MoreHorizontal, Plus,
+  ArrowLeft, ArrowRight, ChevronDown, CircleAlert, CornerDownLeft, Globe, Home, Lock, MoreHorizontal, Plus,
   RotateCw, Search, Shield, ShieldCheck, Sparkles, TriangleAlert, WifiOff, X
 } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import './styles/tokens.css';
 import './browser.css';
-import type { BrowserInitData, BrowserState, SearchEngine, TabInfo } from '../shared/types';
+import { themeColors } from '../shared/presets';
+import type { BrowserState, SearchEngine, TabInfo } from '../shared/types';
 import { classifyInput, ENGINE_LABELS, normalizeEngine } from './browser/navigation';
 import { VelaMark } from './browser/VelaMark';
 
@@ -108,7 +109,7 @@ function TabFavicon({ tab }: { tab: TabInfo }) {
 
 function BrowserChrome() {
   const [state, setState] = useState<BrowserState | null>(null);
-  const [profile, setProfile] = useState<BrowserInitData['profile'] | null>(null);
+  const profile = state?.space;
   const [searchEngine, setSearchEngine] = useState<SearchEngine>('bing');
   const [fatal, setFatal] = useState<string | null>(null);
 
@@ -164,9 +165,9 @@ function BrowserChrome() {
     }
     bridge.init().then((data) => {
       if (!alive) return;
-      setProfile(data.profile);
       setSearchEngine(normalizeEngine(data.searchEngine));
       setState((prev) => prev ?? {
+        space: { name: data.profile.name, colorTheme: data.profile.colorTheme },
         tabs: data.tabs,
         activeTabId: data.activeTabId,
         theme: data.theme,
@@ -433,10 +434,13 @@ function BrowserChrome() {
           aria-hidden="true"
         />
         {profile && (
-          <div className="env-chip" data-tab-interactive="true" title={'当前环境：' + profile.name}>
-            <ShieldCheck size={12.5} strokeWidth={2.05} aria-hidden="true" />
+          <button type="button" className="env-chip" data-tab-interactive="true" aria-haspopup="menu"
+            title={'切换空间 · ' + profile.name} aria-label={'切换空间，当前为' + profile.name}
+            onClick={() => run(() => window.vela.browser.showSpaces())}>
+            <span className="env-chip__color" aria-hidden="true" style={{ background: themeColors(profile.colorTheme).via }} />
             <span className="env-chip__name">{profile.name}</span>
-          </div>
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
         )}
       </div>
 
@@ -521,14 +525,12 @@ function BrowserChrome() {
           <button
             type="button"
             className="fp-pill"
-            onClick={openMenu}
-            aria-haspopup="menu"
-            aria-label="当前环境指纹已保护，打开环境菜单"
-            title={'当前环境指纹已保护' + (profile ? ' · ' + profile.name : '') + '，点击打开环境菜单'}
+            onClick={() => run(() => window.vela.browser.openDiagnostic())}
+            aria-label="打开空间自检"
+            title="查看当前空间的指纹自检结果"
           >
-            <ShieldCheck size={15.5} strokeWidth={2.1} aria-hidden="true" />
-            <span className="fp-pill__label">指纹已保护</span>
-            <span className="fp-pill__dot" aria-hidden="true" />
+            <ShieldCheck size={16} strokeWidth={1.8} aria-hidden="true" />
+            <span className="fp-pill__label">空间自检</span>
           </button>
           <button type="button" className="tool-btn" onClick={openMenu} aria-haspopup="menu" aria-label="更多操作" title="更多操作">
             <MoreHorizontal size={19} strokeWidth={2} aria-hidden="true" />

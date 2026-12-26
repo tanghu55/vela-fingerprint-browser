@@ -332,6 +332,7 @@ function registerIpc(): void {
   ipcMain.handle('browser:stop', (event) => { manager.stop(contextOf(event)); });
   ipcMain.handle('browser:home', async (event) => { await manager.home(contextOf(event)); });
   ipcMain.handle('browser:openDiagnostic', async (event) => { await manager.openDiagnostic(contextOf(event)); });
+  ipcMain.handle('browser:showSpaces', (event) => manager.showSpaces(contextOf(event)));
   ipcMain.handle('browser:showMenu', (event) => { manager.showBrowserMenu(contextOf(event)); });
   ipcMain.handle('browser:clearData', async (event) => { const ctx = contextOf(event); await manager.clearBrowsingData(ctx.profileId, ctx); });
   ipcMain.handle('browser:closeWindow', (event) => { const ctx = contextOf(event); try { ctx.win.close(); } catch { /* ignore */ } });

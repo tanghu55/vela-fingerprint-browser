@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import {
   AlertCircle, CheckCircle2, CloudDownload, Download, Globe2, History, LayoutDashboard,
-  Layers, RefreshCw, RotateCcw, Settings, ShieldCheck, Sparkles
+  Layers, RefreshCw, RotateCcw, Settings, Sparkles
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { prettyVersion } from '../../shared/presets';
@@ -19,12 +19,18 @@ const NAV_ITEMS: { key: PageKey; label: string; icon: LucideIcon }[] = [
   { key: 'settings', label: '设置', icon: Settings }
 ];
 
-const GROUP_COLORS = ['#b9f36b', '#8b7cf6', '#44d7c4', '#ffb454', '#ff7ab6', '#6ea8ff'];
+const GROUP_COLORS = ['#36b89f', '#9c8ad9', '#699ce2', '#e3a24c', '#ce79a1', '#8395a7'];
 
 export function Sidebar() {
   const { data, page, envGroupFilter, navigate, openUpdateCenter } = useApp();
   const { profiles, proxies, activities } = data;
-  const runningCount = data.runningIds.length;
+  const runningCount = useMemo(() => {
+    const running = new Set(data.runningIds);
+    profiles.forEach((profile) => {
+      if (profile.status === 'running') running.add(profile.id);
+    });
+    return running.size;
+  }, [data.runningIds, profiles]);
   const status = data.updateStatus;
   const currentVersion = currentVersionOf(status, data.appInfo.version);
 
@@ -97,14 +103,13 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar__drag" aria-hidden="true"><span>VELA STUDIO</span></div>
+      <div className="sidebar__drag" aria-hidden="true"></div>
 
       <div className="sidebar__brand">
-        <BrandMark size={38} showWordmark tagline="指纹浏览器" />
+        <BrandMark size={34} showWordmark tagline="" />
       </div>
 
       <div className="sidebar__scroll">
-        <div className="sidebar__section-label">工作空间</div>
         <nav className="sidebar-nav" aria-label="主导航">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -116,7 +121,7 @@ export function Sidebar() {
                 key={item.key}
                 type="button"
                 className={cx('sidebar-nav__item', active && (isContext ? 'is-context' : 'is-active'))}
-                aria-current={active && !isContext ? 'page' : undefined}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => item.key === 'environments' ? navigate('environments', { group: null }) : navigate(item.key)}
               >
                 <span className="sidebar-nav__icon">
@@ -162,23 +167,16 @@ export function Sidebar() {
       </div>
 
       <div className="sidebar__footer">
-        <div className="sidebar__trust">
-          <ShieldCheck size={13} strokeWidth={2} />
-          <span>本地隔离 · 数据仅存于此设备</span>
-        </div>
         <button
           type="button"
           className={cx('sidebar-update', 'sidebar-update--' + updateTone, pending && 'is-highlight')}
+          title={updateDetail}
           onClick={openUpdateCenter}
           aria-label={'更新中心，当前版本 v' + currentVersion + '，' + updateTitle}
         >
-          <span className="sidebar-update__top">
-            <span className="sidebar-update__icon">{updateIcon}</span>
-            <span className="sidebar-update__label">版本动态</span>
-            <span className="sidebar-update__version">v{currentVersion}</span>
-          </span>
+          <span className="sidebar-update__icon">{updateIcon}</span>
           <span className="sidebar-update__title">{updateTitle}</span>
-          <span className="sidebar-update__detail">{updateDetail}</span>
+          <span className="sidebar-update__version">v{currentVersion}</span>
           {status.state === 'downloading' && (
             <span className="sidebar-update__progress" aria-hidden="true">
               <span style={{ width: progress + '%' }} />

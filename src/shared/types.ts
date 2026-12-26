@@ -201,6 +201,7 @@ export interface BrowserInitData {
 }
 
 export interface BrowserState {
+  space: Pick<FingerprintProfile, 'name' | 'colorTheme'>;
   tabs: TabInfo[];
   activeTabId: string;
   theme: AppTheme;
