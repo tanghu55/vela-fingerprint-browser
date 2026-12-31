@@ -32,7 +32,7 @@ const TABS: { key: SettingsTab; label: string; icon: LucideIcon }[] = [
 
 const THEME_OPTIONS: { value: AppTheme; label: string; description: string }[] = [
   { value: 'dark', label: '深色', description: '墨黑蓝底与荧光青柠，专注而沉浸。' },
-  { value: 'light', label: '浅色', description: '明亮通透，适合日间与强光环境。' },
+  { value: 'light', label: '浅色', description: '明亮通透，适合日间与强光空间。' },
   { value: 'system', label: '跟随系统', description: '随 macOS 外观自动切换深浅色。' }
 ];
 
@@ -166,8 +166,8 @@ function AppearanceSection() {
           <span className="slw__side">
             <span className="slw__brand"><i />Vela</span>
             <span className="slw__nav slw__nav--active"><i />工作台</span>
-            <span className="slw__nav"><i />环境管理</span>
-            <span className="slw__nav"><i />代理池</span>
+            <span className="slw__nav"><i />空间管理</span>
+            <span className="slw__nav"><i />网络</span>
             <span className="slw__nav"><i />设置</span>
           </span>
           <span className="slw__main">
@@ -288,7 +288,7 @@ function UpdatesSection() {
           <span className="update-box__icon is-accent"><PackageCheck size={18} /></span>
           <div className="update-box__copy">
             <h3>{latestVersion ? 'v' + latestVersion + ' 已准备就绪' : '更新已准备就绪'}</h3>
-            <p className="update-box__desc">重启 Vela 即可完成安装。应用将退出并自动重启，当前运行中的环境会被关闭。</p>
+            <p className="update-box__desc">重启 Vela 即可完成安装。应用将退出并自动重启，当前运行中的空间会被关闭。</p>
             {errorMessage && <p className="update-box__error" role="alert"><AlertCircle size={13} />{errorMessage}</p>}
           </div>
         </div>
@@ -441,7 +441,7 @@ function DataSection() {
         const result = await window.vela.backup.import(options);
         if (result.ok) {
           setBackupMode(null);
-          toast(typeof result.imported === 'number' ? '已成功导入 ' + result.imported + ' 个环境' : '备份已成功导入', 'success');
+          toast(typeof result.imported === 'number' ? '已成功导入 ' + result.imported + ' 个空间' : '备份已成功导入', 'success');
           void refresh();
           return;
         }
@@ -482,7 +482,7 @@ function DataSection() {
   }
 
   const stats: { label: string; value: number; icon: LucideIcon }[] = [
-    { label: '浏览器环境', value: data.profiles.length, icon: Layers },
+    { label: '浏览器空间', value: data.profiles.length, icon: Layers },
     { label: '代理节点', value: data.proxies.length, icon: Network },
     { label: '操作记录', value: data.activities.length, icon: Database },
     { label: '运行中', value: data.runningIds.length, icon: Monitor }
@@ -501,7 +501,7 @@ function DataSection() {
           <span className="backup-card__icon backup-card__icon--export"><FileDown size={19} /></span>
           <div className="backup-card__body">
             <h3>导出备份</h3>
-            <p>打包保存环境、代理与操作记录，便于迁移或留存。</p>
+            <p>打包保存空间、代理与操作记录，便于迁移或留存。</p>
           </div>
           <Button variant="secondary" onClick={() => openBackup('export')}>导出备份</Button>
         </article>
@@ -509,7 +509,7 @@ function DataSection() {
           <span className="backup-card__icon backup-card__icon--import"><FileUp size={19} /></span>
           <div className="backup-card__body">
             <h3>导入备份</h3>
-            <p>从备份文件恢复环境与代理配置，可安全合并到当前数据。</p>
+            <p>从备份文件恢复空间与代理配置，可安全合并到当前数据。</p>
           </div>
           <Button variant="secondary" onClick={() => openBackup('import')}>导入备份</Button>
         </article>
@@ -557,7 +557,7 @@ function DataSection() {
         bodyClassName="backup-modal__body"
         closeOnBackdrop={!backupBusy}
         title={exporting ? '导出备份' : '导入备份'}
-        subtitle={exporting ? '将环境、代理与操作记录保存为一个备份文件。' : '从备份文件恢复环境与代理配置。'}
+        subtitle={exporting ? '将空间、代理与操作记录保存为一个备份文件。' : '从备份文件恢复空间与代理配置。'}
         footer={(
           <>
             <Button variant="secondary" onClick={closeBackup} disabled={backupBusy}>取消</Button>
@@ -641,9 +641,9 @@ function AboutSection() {
     { label: 'Node.js', value: versionWithV(appInfo.node) }
   ];
   const features: { icon: LucideIcon; title: string; description: string }[] = [
-    { icon: Layers, title: '独立环境隔离', description: '每个环境拥有独立的 Cookie、本地存储与缓存目录。' },
+    { icon: Layers, title: '独立空间隔离', description: '每个空间拥有独立的 Cookie、本地存储与缓存目录。' },
     { icon: Fingerprint, title: '指纹一致性引擎', description: '协调 UA、平台、时区、Canvas / WebGL 与音频特征。' },
-    { icon: Network, title: '代理与 WebRTC 防护', description: '按环境绑定代理，限制真实 IP 与本地网络信息泄漏。' },
+    { icon: Network, title: '代理与 WebRTC 防护', description: '按空间绑定代理，限制真实 IP 与本地网络信息泄漏。' },
     { icon: HardDrive, title: '本地优先的数据主权', description: '配置、日志与备份只保存在此设备，不经过 Vela 服务器。' }
   ];
   const platformLabel = [appInfo.platform, appInfo.arch].filter(Boolean).join(' · ') || 'macOS';
@@ -672,7 +672,7 @@ function AboutSection() {
         <article className="settings-card about-runtime">
           <div className="about-section-head">
             <div>
-              <h3>运行环境</h3>
+              <h3>运行空间</h3>
               <p>驱动 Vela 的核心组件版本</p>
             </div>
             <span className="about-section-head__note">{platformLabel}</span>
@@ -743,6 +743,13 @@ export function Settings() {
 
   return (
     <div className="settings-page">
+      <header className="settings-head">
+        <div>
+          <div className="settings-head__kicker">CONSOLE<span>/</span>设置</div>
+          <h1>设置</h1>
+          <p>主题、更新、本地数据与关于。</p>
+        </div>
+      </header>
       <div className="settings-tabbar">
         <div className="settings-tabs" role="tablist" aria-label="设置分类">
           {TABS.map((item) => {

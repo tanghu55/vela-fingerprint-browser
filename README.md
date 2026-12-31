@@ -50,6 +50,28 @@
 | 💾 | **加密备份** | scrypt + AES-256-GCM 认证加密的配置导出与导入 |
 | ⬆️ | **应用内更新** | 自研更新器：GitHub Releases 检查 → 下载 → SHA-256 校验 → 后台替换并重启 |
 
+## Atlas 设计（v1.4.0 正式版）
+
+正式版 **v1.4.0** 已把 Atlas 设计系统覆盖到全部主窗口页面与浏览窗口：Orbit Sidebar、工作台 Observatory（空间星图 + 液态光核）、「空间索引 + Passport」、**空间画廊视图**、**Space Studio（单个 + 批量）**、**Atlas 浏览窗口**、**Launchpad（粒子 + 3D 卡片）**，以及 **网络 / 动态 / 设置页**；术语统一为「空间」。
+
+| 工作台 · 空间星图 | 空间图集 · Passport |
+| :---: | :---: |
+| ![Atlas 工作台](docs/screenshots/atlas-preview/dashboard.png) | ![Atlas 空间图集](docs/screenshots/atlas-preview/spaces.png) |
+
+| Space Studio · 网络与隐私 | Launchpad |
+| :---: | :---: |
+| ![Space Studio](docs/screenshots/atlas-preview/studio-network.png) | ![Launchpad](docs/screenshots/atlas-preview/launchpad.png) |
+
+| 空间画廊（3D 倾斜 + 聚光） | 网络 / Route Atlas |
+| :---: | :---: |
+| ![空间画廊](docs/screenshots/atlas-preview/gallery.png) | ![网络](docs/screenshots/atlas-preview/network.png) |
+
+| 批量创建 Studio | Launchpad（粒子 + 3D 卡片） |
+| :---: | :---: |
+| ![批量创建 Studio](docs/screenshots/atlas-preview/batch-studio.png) | ![Launchpad](docs/screenshots/atlas-preview/launchpad.png) |
+
+实现记录、本机性能实测与下一阶段清单见 [IMPLEMENTATION.md](design/redesign-v2/IMPLEMENTATION.md)；设计稿与完整设计说明见 [design/redesign-v2](design/redesign-v2)。
+
 ## 核心功能
 
 ### 多环境隔离

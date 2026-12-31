@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/manrope';
 import './styles/tokens.css';
 import './app.css';
+import './styles/atlas.css';
 import App from './App';
 
 const container = document.getElementById('root');

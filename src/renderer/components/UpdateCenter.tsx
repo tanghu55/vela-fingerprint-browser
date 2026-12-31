@@ -300,7 +300,7 @@ export function UpdateCenter() {
             <p>
               {installRequested
                 ? '更新安装已启动，Vela 即将退出并自动重启。'
-                : '安装时 Vela 将退出并自动重启；当前运行中的浏览器环境会被关闭，请先保存重要操作。'}
+                : '安装时 Vela 将退出并自动重启；当前运行中的浏览器空间会被关闭，请先保存重要操作。'}
             </p>
           </div>
         )}

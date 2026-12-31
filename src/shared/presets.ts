@@ -127,7 +127,7 @@ export const COLOR_THEMES = [
   { id: 'graphite', name: '石墨', from: '#d7dce6', via: '#8e9bb3', to: '#4e5a72' }
 ];
 
-export const GROUP_SUGGESTIONS = ['电商运营', '社媒矩阵', '广告投放', '测试环境', '未分组'];
+export const GROUP_SUGGESTIONS = ['电商运营', '社媒矩阵', '广告投放', '测试空间', '未分组'];
 
 export const SEARCH_ENGINES: { value: SearchEngine; name: string; home: string; query: string }[] = [
   { value: 'bing', name: 'Bing', home: 'https://www.bing.com', query: 'https://www.bing.com/search?q=' },

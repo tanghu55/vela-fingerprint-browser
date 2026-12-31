@@ -20,6 +20,9 @@ if (dataDirArg && dataDirArg.length > '--vela-data-dir='.length) {
   app.setPath('userData', path.resolve(process.env.VELA_DATA_DIR));
 } else if (!app.isPackaged) {
   app.setPath('userData', path.join(app.getPath('appData'), 'Vela'));
+} else if (app.getVersion().includes('-atlas')) {
+  // Atlas preview builds keep their own data directory so the stable app stays untouched.
+  app.setPath('userData', path.join(app.getPath('appData'), 'Vela Atlas Preview'));
 }
 app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
 
@@ -158,7 +161,7 @@ function installMenu(): void {
 function registerIpc(): void {
   ipcMain.handle('app:bootstrap', () => bootstrapData());
   ipcMain.handle('profiles:save', async (_event, input: ProfileInput) => {
-    if (!input || typeof input !== 'object') throw new Error('环境配置无效');
+    if (!input || typeof input !== 'object') throw new Error('空间配置无效');
     const profile = store.saveProfile(input);
     if (manager.isRunning(profile.id)) await manager.refreshProfile(profile.id, { reloadTabs: true });
     broadcastData();
@@ -187,7 +190,7 @@ function registerIpc(): void {
   });
   ipcMain.handle('profiles:closeAll', async () => {
     const closed = await manager.closeAll();
-    if (closed > 0) store.addActivity('close', '已关闭全部运行中的环境', '共关闭 ' + closed + ' 个浏览窗口');
+    if (closed > 0) store.addActivity('close', '已关闭全部运行中的空间', '共关闭 ' + closed + ' 个浏览窗口');
     broadcastData();
     return { closed };
   });
@@ -297,7 +300,7 @@ function registerIpc(): void {
       const imported = store.importBackup(data);
       pendingImport = null;
       broadcastData();
-      return { ok: true, imported: imported.profiles + imported.proxies, message: '已导入 ' + imported.profiles + ' 个环境与 ' + imported.proxies + ' 个代理节点' };
+      return { ok: true, imported: imported.profiles + imported.proxies, message: '已导入 ' + imported.profiles + ' 个空间与 ' + imported.proxies + ' 个代理节点' };
     } catch (error) {
       pendingImport = null;
       return { ok: false, code: 'ERROR', message: error instanceof Error ? error.message : '导入失败' };

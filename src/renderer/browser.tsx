@@ -31,7 +31,7 @@ function tabLabel(tab: TabInfo): string {
   const title = (tab.title || '').trim();
   if (title) return title;
   if (tab.isNewTab) return '新标签页';
-  if (tab.isDiagnostic) return '环境自检';
+  if (tab.isDiagnostic) return '空间自检';
   try {
     return new URL(tab.url).hostname.replace(/^www\./, '') || '新标签页';
   } catch {
@@ -52,13 +52,13 @@ const ERROR_HINTS: { pattern: RegExp; text: string }[] = [
   { pattern: /^ERR_INTERNET_DISCONNECTED$/, text: '网络连接似乎已断开。请检查 Wi-Fi 或有线网络，恢复连接后重试。' },
   { pattern: /^ERR_CONNECTION_TIMED_OUT$|^ERR_TIMED_OUT$/, text: '连接服务器超时。目标站点可能暂时不可用，或当前网络访问受限，请稍后重试。' },
   { pattern: /^ERR_CONNECTION_REFUSED$/, text: '目标服务器拒绝了连接请求。请确认网址与端口是否正确，以及服务是否正在运行。' },
-  { pattern: /^ERR_PROXY_CONNECTION_FAILED$|^ERR_TUNNEL_CONNECTION_FAILED$|^ERR_PROXY_AUTH_UNSUPPORTED$|^ERR_PROXY_AUTH_REQUESTED$/, text: '代理连接失败。请检查当前环境的代理配置与网络状态后重试。' },
+  { pattern: /^ERR_PROXY_CONNECTION_FAILED$|^ERR_TUNNEL_CONNECTION_FAILED$|^ERR_PROXY_AUTH_UNSUPPORTED$|^ERR_PROXY_AUTH_REQUESTED$/, text: '代理连接失败。请检查当前空间的代理配置与网络状态后重试。' },
   { pattern: /^ERR_CONNECTION_RESET$|^ERR_CONNECTION_CLOSED$|^ERR_CONNECTION_ABORTED$/, text: '与服务器的连接被意外中断。这通常是暂时的，请稍后重新加载。' },
   { pattern: /^ERR_CERT_|^ERR_SSL_/, text: '该网站的安全证书存在问题，连接已被中止以保护你的数据安全。' },
-  { pattern: /^ERR_ADDRESS_UNREACHABLE$|^ERR_ADDRESS_INVALID$/, text: '目标地址无法访问，请检查网址或当前网络环境。' },
+  { pattern: /^ERR_ADDRESS_UNREACHABLE$|^ERR_ADDRESS_INVALID$/, text: '目标地址无法访问，请检查网址或当前网络空间。' },
   { pattern: /^ERR_INVALID_URL$|^ERR_UNKNOWN_URL_SCHEME$|^ERR_DISALLOWED_URL_SCHEME$|^ERR_UNSAFE_PORT$/, text: '这个网址格式无效，或使用了不受支持的协议。' },
   { pattern: /^ERR_TOO_MANY_REDIRECTS$/, text: '页面重定向次数过多，无法完成加载。请稍后重试或检查网址。' },
-  { pattern: /^ERR_BLOCKED_BY_/, text: '请求被当前环境或站点策略阻止，无法完成加载。' },
+  { pattern: /^ERR_BLOCKED_BY_/, text: '请求被当前空间或站点策略阻止，无法完成加载。' },
   { pattern: /^ERR_ABORTED$/, text: '页面加载已被中止。请重新加载以继续访问。' },
   { pattern: /^ERR_EMPTY_RESPONSE$|^ERR_FAILED$/, text: '页面加载失败，请检查网络连接或稍后重试。' }
 ];
@@ -146,7 +146,7 @@ function BrowserChrome() {
   useEffect(() => {
     const bridge = window.vela?.browser;
     if (!bridge) {
-      setFatal('未检测到 Vela 运行环境，请从应用内重新打开此窗口。');
+      setFatal('未检测到 Vela 运行空间，请从应用内重新打开此窗口。');
       return undefined;
     }
     let alive = true;
@@ -358,7 +358,7 @@ function BrowserChrome() {
   } else if (activeTab?.isDiagnostic) {
     omniIcon = <ShieldCheck size={16} strokeWidth={2.05} />;
     omniTone = 'diagnostic';
-    omniLabel = '环境自检';
+    omniLabel = '空间自检';
   } else if (/^https:\/\//i.test(activeUrl)) {
     omniIcon = <Lock size={14.5} strokeWidth={2.15} />;
     omniTone = 'secure';
@@ -375,6 +375,7 @@ function BrowserChrome() {
 
   const omniHint = draftIntent ? (draftIntent.kind === 'url' ? '访问' : engineLabel + ' 搜索') : '';
   const errorView = activeTab?.error ? describeLoadError(activeTab.error) : null;
+  const chipColors = profile ? themeColors(profile.colorTheme) : null;
 
   return (
     <div className="chrome" data-ready={state ? 'true' : 'false'}>
@@ -433,11 +434,13 @@ function BrowserChrome() {
           className="chrome__blank"
           aria-hidden="true"
         />
-        {profile && (
+        {profile && chipColors && (
           <button type="button" className="env-chip" data-tab-interactive="true" aria-haspopup="menu"
             title={'切换空间 · ' + profile.name} aria-label={'切换空间，当前为' + profile.name}
             onClick={() => run(() => window.vela.browser.showSpaces())}>
-            <span className="env-chip__color" aria-hidden="true" style={{ background: themeColors(profile.colorTheme).via }} />
+            <span className="env-chip__sigil" aria-hidden="true" style={{ background: 'linear-gradient(140deg, ' + chipColors.from + ', ' + chipColors.via + ' 50%, ' + chipColors.to + ')' }}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.2c.5 4.1 2.1 5.7 6.2 6.2-4.1.5-5.7 2.1-6.2 6.2-.5-4.1-2.1-5.7-6.2-6.2 4.1-.5 5.7-2.1 6.2-6.2Z" fill="#07110a" /></svg>
+            </span>
             <span className="env-chip__name">{profile.name}</span>
             <ChevronDown size={14} aria-hidden="true" />
           </button>
@@ -469,6 +472,7 @@ function BrowserChrome() {
 
         <div className={'omnibox' + (editing ? ' is-editing' : '')} data-tone={omniTone}>
           <span className={'omnibox__icon omnibox__icon--' + omniTone} title={omniLabel} aria-hidden="true">{omniIcon}</span>
+          <span className="omnibox__shield"><ShieldCheck size={12} strokeWidth={2} aria-hidden="true" />安全空间</span>
           <input
             ref={inputRef}
             className="omnibox__input"
@@ -538,6 +542,10 @@ function BrowserChrome() {
         </div>
       </div>
 
+      {chipColors && (
+        <div className="chrome__identity-line" aria-hidden="true" style={{ background: 'linear-gradient(90deg, ' + chipColors.from + ', ' + chipColors.via + ' 34%, transparent 82%)' }} />
+      )}
+
       {loading && !activeTab?.error && (
         <div className="chrome__progress" role="progressbar" aria-label="正在加载页面"><span /></div>
       )}
@@ -597,7 +605,7 @@ function BrowserChrome() {
                 </div>
                 <div className="error__brand">
                   <VelaMark size={17} />
-                  <span>环境「{profile?.name ?? '当前环境'}」的指纹与数据保持隔离</span>
+                  <span>空间「{profile?.name ?? '当前空间'}」的指纹与数据保持隔离</span>
                 </div>
               </motion.div>
             </div>

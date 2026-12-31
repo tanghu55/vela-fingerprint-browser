@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vela · 环境自检探针
+   Vela · 空间自检探针
    所有读数都来自当前隔离会话里真实可见的 Web 接口（即指纹注入之后的结果）。
    ========================================================================== */
 
@@ -368,7 +368,7 @@ export function probeAudio(): Promise<AudioProbeResult> {
       const host = window as unknown as { OfflineAudioContext?: OfflineCtor; webkitOfflineAudioContext?: OfflineCtor };
       const Ctor = host.OfflineAudioContext || host.webkitOfflineAudioContext;
       if (typeof Ctor !== 'function') {
-        finish({ available: false, reason: '当前环境未提供 OfflineAudioContext' });
+        finish({ available: false, reason: '当前空间未提供 OfflineAudioContext' });
         return;
       }
       timer = window.setTimeout(() => {
@@ -448,10 +448,10 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
   let uaHint: string | undefined;
   if (!snap.ua || snap.ua === '不可用') {
     uaTone = 'warn';
-    uaHint = '当前环境未提供 User-Agent，站点可能无法识别浏览器身份';
+    uaHint = '当前空间未提供 User-Agent，站点可能无法识别浏览器身份';
   } else if (/HeadlessChrome|PhantomJS|SlimerJS/i.test(snap.ua)) {
     uaTone = 'warn';
-    uaHint = 'User-Agent 包含无头浏览器标识，真实站点可能将其判定为自动化环境';
+    uaHint = 'User-Agent 包含无头浏览器标识，真实站点可能将其判定为自动化空间';
   } else if (/Electron\//i.test(snap.ua)) {
     uaTone = 'warn';
     uaHint = 'User-Agent 包含 Electron 标识，与声明的 Chrome 内核版本可能不一致';
@@ -462,7 +462,7 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
     {
       id: 'platform', label: '平台标识', source: 'navigator.platform', value: snap.platform,
       tone: snap.platform === '不可用' ? 'warn' : 'ok',
-      hint: snap.platform === '不可用' ? '当前环境未提供 navigator.platform' : undefined
+      hint: snap.platform === '不可用' ? '当前空间未提供 navigator.platform' : undefined
     },
     {
       id: 'languages', label: '语言偏好', source: 'navigator.languages.join(", ")', value: snap.languages,
@@ -491,13 +491,13 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
       id: 'cores', label: '逻辑核心', source: 'navigator.hardwareConcurrency',
       value: snap.cores === null ? '未知' : snap.cores + ' 核',
       tone: coresTone,
-      hint: snap.cores === null ? '当前环境未暴露逻辑核心数（navigator.hardwareConcurrency）' : undefined
+      hint: snap.cores === null ? '当前空间未暴露逻辑核心数（navigator.hardwareConcurrency）' : undefined
     },
     {
       id: 'memory', label: '设备内存', source: 'navigator.deviceMemory ?? "未知"',
       value: snap.memory === null ? '未知' : snap.memory + ' GB',
       tone: memoryTone,
-      hint: snap.memory === null ? '当前环境未暴露设备内存（navigator.deviceMemory 不存在），已显示为「未知」' : '浏览器按 2 的幂近似上报设备内存'
+      hint: snap.memory === null ? '当前空间未暴露设备内存（navigator.deviceMemory 不存在），已显示为「未知」' : '浏览器按 2 的幂近似上报设备内存'
     },
     {
       id: 'screen', label: '屏幕分辨率', source: 'screen.width × screen.height',
@@ -551,7 +551,7 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
   } else {
     audioItem = {
       id: 'audio', label: 'Audio 指纹', source: 'OfflineAudioContext → FNV-1a',
-      value: '不可用', tone: 'info', hint: (audio.reason || '当前环境未提供可用的音频渲染接口') + '，无法完成音频指纹采集'
+      value: '不可用', tone: 'info', hint: (audio.reason || '当前空间未提供可用的音频渲染接口') + '，无法完成音频指纹采集'
     };
   }
 
@@ -564,10 +564,10 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
 
   /* -------- 隐私保护 -------- */
   let driverTone: ReadingTone = 'info';
-  let driverHint = '当前环境未暴露 navigator.webdriver';
+  let driverHint = '当前空间未暴露 navigator.webdriver';
   if (snap.webdriver === 'false') {
     driverTone = 'ok';
-    driverHint = '未暴露自动化控制标识，与真实用户环境一致';
+    driverHint = '未暴露自动化控制标识，与真实用户空间一致';
   } else if (snap.webdriver === 'true') {
     driverTone = 'danger';
     driverHint = 'navigator.webdriver 为 true，站点可能判定为自动化浏览器，请检查启动参数';
@@ -581,7 +581,7 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
   } else if (snap.dnt === '0') {
     dntHint = '当前为 DNT: 0，未启用「请勿追踪」偏好；这不影响指纹伪装本身';
   } else if (snap.dnt === '未设置' || snap.dnt.toLowerCase() === 'unspecified') {
-    dntHint = '未声明「请勿追踪」偏好；这是许多浏览器的默认状态，不代表环境异常';
+    dntHint = '未声明「请勿追踪」偏好；这是许多浏览器的默认状态，不代表空间异常';
   } else {
     dntHint = '读取到非标准的 doNotTrack 值：' + snap.dnt;
   }
@@ -609,14 +609,14 @@ export function buildGroups(snap: SyncSnapshot, audio: AudioProbeResult | null):
         hint: uad.mobile === null
           ? 'userAgentData 未返回 mobile 字段'
           : uad.mobile
-            ? mobileMismatch ? 'mobile 为 true，但声明的平台为「' + uad.platform + '」，两者可能不一致' : '环境声明为移动设备'
-            : '环境未声明为移动设备'
+            ? mobileMismatch ? 'mobile 为 true，但声明的平台为「' + uad.platform + '」，两者可能不一致' : '空间声明为移动设备'
+            : '空间未声明为移动设备'
       }
     );
   } else {
     uadItems.push({
       id: 'uad', label: 'UA 客户端提示', source: 'typeof navigator.userAgentData', value: '不可用', tone: 'info',
-      hint: '当前环境未暴露 navigator.userAgentData（typeof 为 "' + uad.type + '"），无法读取 brands / platform / mobile'
+      hint: '当前空间未暴露 navigator.userAgentData（typeof 为 "' + uad.type + '"），无法读取 brands / platform / mobile'
     });
   }
 
@@ -686,8 +686,8 @@ export function formatClockTime(date: Date): string {
 
 export function buildReport(envName: string, groups: ReadingGroup[], generatedAt: Date): string {
   const lines: string[] = [];
-  lines.push('Vela · 星帆指纹浏览器 — 环境自检报告');
-  lines.push('环境：' + envName);
+  lines.push('Vela · 星帆指纹浏览器 — 空间自检报告');
+  lines.push('空间：' + envName);
   lines.push('时间：' + formatTimestamp(generatedAt));
   lines.push('');
   for (const group of groups) {

@@ -224,7 +224,7 @@ export class Store {
     const fp = this.normalizeFingerprint(raw.fingerprint, os);
     return {
       id: isNonEmptyString(raw.id) ? raw.id : newId(),
-      name: isNonEmptyString(raw.name) ? raw.name.trim() : '未命名环境',
+      name: isNonEmptyString(raw.name) ? raw.name.trim() : '未命名空间',
       group: isNonEmptyString(raw.group) ? raw.group.trim() : '未分组',
       note: typeof raw.note === 'string' ? raw.note : '',
       colorTheme: COLOR_THEMES.some((c) => c.id === raw.colorTheme) ? raw.colorTheme! : 'aurora',
@@ -250,10 +250,10 @@ export class Store {
       language: string; timezone: string; gpuId: string; screen: [number, number]; dpr: number;
       engine: SearchEngine; openedHoursAgo?: number; updatedHoursAgo: number;
     }> = [
-      { name: '北美独立站 · 主理人', group: '电商运营', note: '独立站后台与广告账户的专属工作空间，保持稳定的海外身份。', colorTheme: 'aurora', os: 'windows', language: 'en-US', timezone: 'America/Los_Angeles', gpuId: 'nvidia-3060', screen: [1920, 1080], dpr: 1, engine: 'google', openedHoursAgo: 2.3, updatedHoursAgo: 2.3 },
+      { name: '北美独立站 · 主理人', group: '电商运营', note: '独立站后台与广告账户的专属工作空间，保持稳定的海外网络特征。', colorTheme: 'aurora', os: 'windows', language: 'en-US', timezone: 'America/Los_Angeles', gpuId: 'nvidia-3060', screen: [1920, 1080], dpr: 1, engine: 'google', openedHoursAgo: 2.3, updatedHoursAgo: 2.3 },
       { name: '日本社媒 · 品牌号', group: '社媒矩阵', note: 'X / Instagram 内容发布与互动，模拟东京本地 macOS 设备。', colorTheme: 'rose', os: 'macos', language: 'ja-JP', timezone: 'Asia/Tokyo', gpuId: 'apple-m3', screen: [1512, 982], dpr: 2, engine: 'google', openedHoursAgo: 8, updatedHoursAgo: 8 },
       { name: '欧洲广告 · 投放手', group: '广告投放', note: 'Meta Ads 与 Google Ads 素材测试，匹配英国伦敦时区。', colorTheme: 'ocean', os: 'windows', language: 'en-GB', timezone: 'Europe/London', gpuId: 'intel-iris', screen: [1920, 1080], dpr: 1, engine: 'duckduckgo', openedHoursAgo: 26, updatedHoursAgo: 26 },
-      { name: '内容增长 · 试验田', group: '测试环境', note: '用于新市场素材与落地页的快速验证，与正式环境完全隔离。', colorTheme: 'mint', os: 'linux', language: 'en-US', timezone: 'America/New_York', gpuId: 'mesa-intel', screen: [1920, 1080], dpr: 1, engine: 'bing', openedHoursAgo: 51, updatedHoursAgo: 51 }
+      { name: '内容增长 · 试验田', group: '测试空间', note: '用于新市场素材与落地页的快速验证，与正式空间完全隔离。', colorTheme: 'mint', os: 'linux', language: 'en-US', timezone: 'America/New_York', gpuId: 'mesa-intel', screen: [1920, 1080], dpr: 1, engine: 'bing', openedHoursAgo: 51, updatedHoursAgo: 51 }
     ];
     this.profiles = specs.map((spec) => {
       const gpu = gpusForOs(spec.os).find((g) => g.id === spec.gpuId) || gpusForOs(spec.os)[0];
@@ -282,11 +282,11 @@ export class Store {
       };
     });
     this.activities = [
-      { id: newId(), type: 'update', message: '已生成 4 个初始浏览器环境', detail: '每个环境均拥有独立持久化存储与协调的指纹配置', createdAt: iso(30 * 60_000) },
-      { id: newId(), type: 'create', message: '已创建环境「北美独立站 · 主理人」', detail: 'Windows 11 · America/Los_Angeles', profileId: this.profiles[0].id, createdAt: iso(26 * hour) },
-      { id: newId(), type: 'create', message: '已创建环境「日本社媒 · 品牌号」', detail: 'macOS · Asia/Tokyo', profileId: this.profiles[1].id, createdAt: iso(30 * hour) },
-      { id: newId(), type: 'create', message: '已创建环境「欧洲广告 · 投放手」', detail: 'Windows 11 · Europe/London', profileId: this.profiles[2].id, createdAt: iso(52 * hour) },
-      { id: newId(), type: 'create', message: '已创建环境「内容增长 · 试验田」', detail: 'Ubuntu Linux · America/New_York', profileId: this.profiles[3].id, createdAt: iso(74 * hour) }
+      { id: newId(), type: 'update', message: '已生成 4 个初始浏览器空间', detail: '每个空间均拥有独立持久化存储与协调的指纹配置', createdAt: iso(30 * 60_000) },
+      { id: newId(), type: 'create', message: '已创建空间「北美独立站 · 主理人」', detail: 'Windows 11 · America/Los_Angeles', profileId: this.profiles[0].id, createdAt: iso(26 * hour) },
+      { id: newId(), type: 'create', message: '已创建空间「日本社媒 · 品牌号」', detail: 'macOS · Asia/Tokyo', profileId: this.profiles[1].id, createdAt: iso(30 * hour) },
+      { id: newId(), type: 'create', message: '已创建空间「欧洲广告 · 投放手」', detail: 'Windows 11 · Europe/London', profileId: this.profiles[2].id, createdAt: iso(52 * hour) },
+      { id: newId(), type: 'create', message: '已创建空间「内容增长 · 试验田」', detail: 'Ubuntu Linux · America/New_York', profileId: this.profiles[3].id, createdAt: iso(74 * hour) }
     ];
     this.seeded = true;
     this.settings = { ...DEFAULT_SETTINGS };
@@ -341,7 +341,7 @@ export class Store {
     const rawOs = input.fingerprint?.os;
     const os: FingerprintConfig['os'] = rawOs === 'windows' || rawOs === 'linux' || rawOs === 'macos' ? rawOs : existing?.fingerprint.os || 'macos';
     const fp = this.normalizeFingerprint(input.fingerprint, os);
-    const name = isNonEmptyString(input.name) ? input.name.trim().slice(0, 80) : '未命名环境';
+    const name = isNonEmptyString(input.name) ? input.name.trim().slice(0, 80) : '未命名空间';
     const group = isNonEmptyString(input.group) ? input.group.trim().slice(0, 40) : '未分组';
     const colorTheme = COLOR_THEMES.some((c) => c.id === input.colorTheme) ? input.colorTheme : existing?.colorTheme || 'aurora';
     const proxyId = input.proxyId && this.proxies.some((p) => p.id === input.proxyId) ? input.proxyId : null;
@@ -366,7 +366,7 @@ export class Store {
       existing.extensions = extensions;
       existing.searchEngine = searchEngine;
       existing.updatedAt = now;
-      this.addActivityRaw('update', '已更新环境「' + name + '」的配置', OS_LABELS[fp.os] + ' · ' + fp.timezone, existing.id);
+      this.addActivityRaw('update', '已更新空间「' + name + '」的配置', OS_LABELS[fp.os] + ' · ' + fp.timezone, existing.id);
       this.persist();
       return clone(existing);
     }
@@ -376,7 +376,7 @@ export class Store {
       proxyId, startupUrls, extensions, searchEngine
     };
     this.profiles.unshift(profile);
-    this.addActivityRaw('create', '已创建环境「' + name + '」', OS_LABELS[fp.os] + ' · ' + fp.timezone, profile.id);
+    this.addActivityRaw('create', '已创建空间「' + name + '」', OS_LABELS[fp.os] + ' · ' + fp.timezone, profile.id);
     this.persist();
     return clone(profile);
   }
@@ -387,7 +387,7 @@ export class Store {
     if (!Number.isFinite(requested) || requested < 1) throw new Error('批量创建数量无效');
     const count = Math.min(30, Math.round(requested));
     const os: FingerprintConfig['os'] = input.os === 'windows' || input.os === 'linux' || input.os === 'macos' ? input.os : 'macos';
-    const namePrefix = isNonEmptyString(input.namePrefix) ? input.namePrefix.trim().slice(0, 40) : '新环境';
+    const namePrefix = isNonEmptyString(input.namePrefix) ? input.namePrefix.trim().slice(0, 40) : '新空间';
     const group = isNonEmptyString(input.group) ? input.group.trim().slice(0, 40) : '未分组';
     const randomize = Boolean(input.randomizeHardware);
     const syncRegion = Boolean(input.syncRegion);
@@ -453,7 +453,7 @@ export class Store {
       ? (eligibleProxies.length ? '已轮换绑定 ' + proxiesAssigned + ' 个已检测代理' : '未绑定代理（没有已检测成功的节点）')
       : '未绑定代理';
     const detail = '前缀「' + namePrefix + '」· ' + OS_LABELS[os] + ' · ' + proxyDetail + (randomize ? ' · 硬件参数自动错开' : '');
-    this.addActivityRaw('create', '已批量创建 ' + created.length + ' 个环境', detail);
+    this.addActivityRaw('create', '已批量创建 ' + created.length + ' 个空间', detail);
     this.persist();
     return { created: clone(created), proxiesAssigned };
   }
@@ -462,13 +462,13 @@ export class Store {
     const found = this.profiles.find((p) => p.id === id);
     if (!found) return;
     this.profiles = this.profiles.filter((p) => p.id !== id);
-    this.addActivityRaw('delete', '已删除环境「' + found.name + '」', undefined, undefined);
+    this.addActivityRaw('delete', '已删除空间「' + found.name + '」', undefined, undefined);
     this.persist();
   }
 
   cloneProfile(id: string): FingerprintProfile {
     const source = this.profiles.find((p) => p.id === id);
-    if (!source) throw new Error('要克隆的环境不存在');
+    if (!source) throw new Error('要克隆的空间不存在');
     const now = new Date().toISOString();
     const names = new Set(this.profiles.map((p) => p.name));
     const copy: FingerprintProfile = {
@@ -482,7 +482,7 @@ export class Store {
     };
     delete copy.lastOpenedAt;
     this.profiles.unshift(copy);
-    this.addActivityRaw('create', '已克隆环境「' + source.name + '」', '新环境拥有独立存储与全新指纹种子', copy.id);
+    this.addActivityRaw('create', '已克隆空间「' + source.name + '」', '新空间拥有独立存储与全新指纹种子', copy.id);
     this.persist();
     return clone(copy);
   }
@@ -491,7 +491,7 @@ export class Store {
     const p = this.profiles.find((x) => x.id === id);
     if (!p) return;
     p.lastOpenedAt = new Date().toISOString();
-    this.addActivityRaw('launch', '已启动环境「' + p.name + '」', OS_LABELS[p.fingerprint.os] + ' · ' + p.fingerprint.timezone, p.id);
+    this.addActivityRaw('launch', '已启动空间「' + p.name + '」', OS_LABELS[p.fingerprint.os] + ' · ' + p.fingerprint.timezone, p.id);
     this.persist();
   }
 
@@ -499,7 +499,7 @@ export class Store {
     const p = this.profiles.find((x) => x.id === id);
     if (!p) return;
     if (silent) return;
-    this.addActivityRaw('close', '已关闭环境「' + p.name + '」', undefined, p.id);
+    this.addActivityRaw('close', '已关闭空间「' + p.name + '」', undefined, p.id);
     this.persist();
   }
 
@@ -589,7 +589,7 @@ export class Store {
     this.proxies = this.proxies.filter((p) => p.id !== id);
     this.proxySecrets.delete(id);
     for (const p of this.profiles) if (p.proxyId === id) p.proxyId = null;
-    this.addActivityRaw('proxy', '已删除代理节点「' + found.name + '」', '关联环境已自动切换为直连');
+    this.addActivityRaw('proxy', '已删除代理节点「' + found.name + '」', '关联空间已自动切换为直连');
     this.persist();
   }
 
@@ -630,7 +630,7 @@ export class Store {
   importBackup(payload: unknown): { profiles: number; proxies: number } {
     if (!payload || typeof payload !== 'object') throw new Error('备份文件格式无法识别');
     const raw = payload as { profiles?: unknown; proxies?: unknown };
-    if (!Array.isArray(raw.profiles) && !Array.isArray(raw.proxies)) throw new Error('备份文件中没有可导入的环境或代理');
+    if (!Array.isArray(raw.profiles) && !Array.isArray(raw.proxies)) throw new Error('备份文件中没有可导入的空间或代理');
     const proxyIdMap = new Map<string, string>();
     let proxyCount = 0;
     for (const p of Array.isArray(raw.proxies) ? raw.proxies : []) {
@@ -679,11 +679,11 @@ export class Store {
         searchEngine: ENGINES.includes(item.searchEngine as SearchEngine) ? item.searchEngine! : 'bing'
       };
       this.profiles.unshift(profile);
-      this.addActivityRaw('create', '已从备份导入环境「' + desiredName + '」', OS_LABELS[fp.os] + ' · ' + fp.timezone, profile.id);
+      this.addActivityRaw('create', '已从备份导入空间「' + desiredName + '」', OS_LABELS[fp.os] + ' · ' + fp.timezone, profile.id);
       profileCount++;
     }
     if (profileCount || proxyCount) {
-      this.addActivityRaw('import', '已从备份导入 ' + profileCount + ' 个环境与 ' + proxyCount + ' 个代理节点', '导入的数据使用全新内部标识，不会覆盖现有环境');
+      this.addActivityRaw('import', '已从备份导入 ' + profileCount + ' 个空间与 ' + proxyCount + ' 个代理节点', '导入的数据使用全新内部标识，不会覆盖现有空间');
     }
     this.persist();
     return { profiles: profileCount, proxies: proxyCount };

@@ -132,7 +132,7 @@ export function ProxiesPage() {
     const accepted = await confirm({
       title: usedBy.length > 0 ? '删除使用中的代理节点' : '删除代理节点',
       message: usedBy.length > 0
-        ? `「${proxy.name}」正被 ${usedBy.length} 个环境使用（${names}）。删除后，这些环境将改为直连，可能暴露本机网络出口。此操作无法撤销。`
+        ? `「${proxy.name}」正被 ${usedBy.length} 个空间使用（${names}）。删除后，这些空间将改为直连，可能暴露本机网络出口。此操作无法撤销。`
         : `确定要删除代理「${proxy.name}」吗？将移除 ${proxy.host}:${proxy.port} 及其已保存的认证凭据，此操作无法撤销。`,
       confirmLabel: '删除代理',
       cancelLabel: '保留节点',
@@ -152,12 +152,12 @@ export function ProxiesPage() {
       <div className="prx-inner">
         <header className="prx-head">
           <div className="prx-head__copy">
-            <div className="prx-head__kicker"><span className="prx-head__kicker-icon"><Radar size={13} /></span>网络基础设施</div>
-            <h1 className="prx-head__title">代理池</h1>
-            <p className="prx-head__subtitle">集中管理 HTTP、HTTPS 与 SOCKS5 代理节点，为每个环境分配干净、独立的网络出口。</p>
+            <div className="prx-head__kicker"><span className="prx-head__kicker-icon"><Radar size={13} /></span>ROUTE ATLAS<span className="prx-head__sep">/</span>网络基础设施</div>
+            <h1 className="prx-head__title">网络</h1>
+            <p className="prx-head__subtitle">管理 HTTP、HTTPS 与 SOCKS5 路由节点，为每个空间分配干净、独立的出口。</p>
           </div>
           <div className="prx-head__actions">
-            <Button variant="primary" size="lg" icon={<Plus />} onClick={openAdd}>添加代理</Button>
+            <Button variant="primary" size="lg" icon={<Plus />} onClick={openAdd}>添加路由</Button>
           </div>
         </header>
 
@@ -165,9 +165,9 @@ export function ProxiesPage() {
           <div className="prx-empty">
             <EmptyState
               icon={<Network size={28} />}
-              title="代理池还是空的"
-              description="添加第一个代理节点，支持 HTTP、HTTPS 与 SOCKS5 协议，可使用用户名与密码认证。为每个环境分配独立出口，让账号的网络身份彼此隔离。"
-              action={<Button variant="primary" size="lg" icon={<Plus />} onClick={openAdd}>添加第一个代理</Button>}
+              title="还没有路由节点"
+              description="添加第一条路由，支持 HTTP、HTTPS 与 SOCKS5 协议，可使用账号密码认证。为每个空间分配独立出口，让网络身份彼此隔离。"
+              action={<Button variant="primary" size="lg" icon={<Plus />} onClick={openAdd}>添加第一条路由</Button>}
             />
             <div className="prx-empty__protocols" aria-label="支持的代理协议">
               <span className="prx-empty__label">支持的协议</span>
@@ -182,7 +182,7 @@ export function ProxiesPage() {
                 <span className="prx-overview__orb" aria-hidden="true"><Radar size={21} /></span>
                 <div>
                   <strong>独立出口，隔离风险</strong>
-                  <p>为不同环境分配专属代理节点，避免账号之间因共享 IP 而被关联。</p>
+                  <p>为不同空间分配专属代理节点，避免账号之间因共享 IP 而被关联。</p>
                 </div>
               </div>
               <div className="prx-stats">
@@ -192,7 +192,7 @@ export function ProxiesPage() {
                 </div>
                 <div className="prx-stat">
                   <span className="prx-stat__icon prx-stat__icon--violet" aria-hidden="true"><Layers size={16} /></span>
-                  <div><span className="prx-stat__label">已用于环境</span><strong className="prx-stat__value">{usedEnvCount}</strong></div>
+                  <div><span className="prx-stat__label">已用于空间</span><strong className="prx-stat__value">{usedEnvCount}</strong></div>
                 </div>
                 <div className="prx-stat">
                   <span className="prx-stat__icon prx-stat__icon--accent" aria-hidden="true"><ShieldCheck size={16} /></span>
@@ -202,7 +202,7 @@ export function ProxiesPage() {
             </section>
 
             <div className="prx-listbar">
-              <h2>代理节点<span>{proxies.length}</span></h2>
+              <h2>路由节点<span>{proxies.length}</span></h2>
               <span className="prx-listbar__note"><LockKeyhole size={13} aria-hidden="true" />密码与认证凭据不会在界面中明文显示</span>
             </div>
 
@@ -238,10 +238,10 @@ export function ProxiesPage() {
                       </div>
                     </div>
 
-                    <div className="prx-usage" title={usedBy.length > 0 ? `使用此节点的环境：${usedBy.map((profile) => profile.name).join('、')}` : '尚未被任何环境使用'}>
+                    <div className="prx-usage" title={usedBy.length > 0 ? `使用此节点的空间：${usedBy.map((profile) => profile.name).join('、')}` : '尚未被任何空间使用'}>
                       <span className={cx('prx-usage__icon', usedBy.length > 0 && 'is-used')} aria-hidden="true"><Layers size={15} /></span>
                       <div className="prx-usage__text">
-                        <strong><span>{usedBy.length}</span> 个环境使用</strong>
+                        <strong><span>{usedBy.length}</span> 个空间使用</strong>
                         <small>{usedBy.length > 0 ? '正在分配此出口' : '尚未分配'}</small>
                       </div>
                     </div>
@@ -341,7 +341,7 @@ function ProxyEditorModal({
     setTouched((previous) => (previous[key] ? previous : { ...previous, [key]: true }));
   };
 
-  const nameError = (attempted || touched.name) && nameInvalid ? '请填写代理名称，便于在环境中选择。' : undefined;
+  const nameError = (attempted || touched.name) && nameInvalid ? '请填写代理名称，便于在空间中选择。' : undefined;
   const hostError = (attempted || testAttempted || touched.host) && hostInvalid
     ? hostEmpty ? '请输入代理服务器的主机名或 IP 地址。' : '只需填写主机名或 IP，不要包含协议前缀、路径或空格。'
     : undefined;
@@ -453,7 +453,7 @@ function ProxyEditorModal({
         id="prx-editor-form" className="prx-form" noValidate
         onSubmit={(event) => { event.preventDefault(); void handleSave(); }}
       >
-        <Field label="代理名称" required htmlFor="prx-name" error={nameError} hint="用于在环境管理中快速识别这个出口节点。">
+        <Field label="代理名称" required htmlFor="prx-name" error={nameError} hint="用于在空间管理中快速识别这个出口节点。">
           <Input
             id="prx-name" className={cx('prx-input', nameError && 'is-invalid')} value={name} maxLength={32}
             placeholder="例如：美国西部 · 住宅出口" autoComplete="off"

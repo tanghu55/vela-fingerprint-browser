@@ -658,3 +658,70 @@ body { overflow: hidden; background: var(--bg); }
   .tab__spinner { animation: none !important; }
   .chrome__progress span { background-position: 50% 0 !important; }
 }
+
+
+/* ============================ Vela Atlas — browser chrome ============================ */
+.chrome {
+  --chrome-top: #080d15;
+  --chrome-bar: #080d15;
+  --chrome-hairline: rgba(156, 184, 220, .10);
+  --chrome-hover: rgba(255, 255, 255, .055);
+  --chrome-active: rgba(255, 255, 255, .09);
+  --tab-hover: rgba(255, 255, 255, .035);
+  --omnibox-bg: rgba(255, 255, 255, .028);
+  --omnibox-bg-focus: #0b131e;
+  --omnibox-border: rgba(156, 184, 220, .12);
+  --omnibox-inset: inset 0 1px 2px rgba(0, 0, 0, .2);
+  --chip-bg: rgba(255, 255, 255, .04);
+  --kbd-bg: rgba(255, 255, 255, .06);
+  background: var(--chrome-bar);
+}
+.chrome__top { background: linear-gradient(180deg, #080e17 0%, #080d15 100%); border-bottom: 1px solid var(--chrome-hairline); }
+.toolbar { background: linear-gradient(180deg, #080d15 0%, #080e17 100%); border-bottom: 0; gap: 8px; padding: 0 14px 0 18px; }
+.chrome__identity-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 4; opacity: .9; pointer-events: none; }
+.chrome__progress { bottom: 0; z-index: 6; }
+.tab { height: 32px; border-radius: 9px; }
+.tab.is-active .tab__bg { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, transparent), rgba(255, 255, 255, .045)); border-color: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 16px -12px rgba(0, 0, 0, .8); }
+.tab.is-active .tab__title { font-weight: 600; }
+.tab-add { border-radius: 8px; }
+.env-chip { height: 30px; gap: 7px; max-width: 190px; padding: 0 8px 0 6px; border: 1px solid rgba(156, 184, 220, .14); border-radius: 9px; color: var(--text-2); background: rgba(255, 255, 255, .03); font-size: 10.5px; font-weight: 500; }
+.env-chip:hover { background: rgba(255, 255, 255, .06); color: var(--text); }
+.env-chip__sigil { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 8px -4px rgba(0, 0, 0, .6); overflow: hidden; }
+.env-chip__sigil svg { width: 15px; height: 15px; display: block; }
+.env-chip svg:last-child { color: var(--text-3); }
+.env-chip__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toolbar__nav { gap: 3px; }
+.tool-btn { width: 30px; height: 30px; border-radius: 8px; }
+.omnibox { height: 34px; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--omnibox-bg); border: 1px solid var(--omnibox-border); box-shadow: var(--omnibox-inset); }
+.omnibox:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent), 0 0 34px -16px color-mix(in srgb, var(--accent) 55%, transparent); }
+.omnibox__icon { width: 15px; height: 15px; }
+.omnibox__shield { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px 0 1px; border-right: 1px solid var(--chrome-hairline); color: #d9ff9f; font-size: 9.5px; font-weight: 600; white-space: nowrap; flex: none; }
+[data-theme='light'] .omnibox__shield { color: var(--accent-text); }
+.omnibox__shield svg { flex: none; }
+.omnibox__input { font-size: 12px; font-weight: 500; }
+.omnibox__hint { height: 22px; padding: 0 8px; border-radius: 7px; font-size: 10px; }
+.toolbar__actions { gap: 5px; }
+.fp-pill { height: 30px; padding: 0 9px; gap: 5px; border-radius: 8px; border: 1px solid transparent; font-size: 10px; color: var(--text-2); }
+.fp-pill:hover { background: var(--chrome-hover); border-color: var(--chrome-hairline); color: var(--text); }
+.fp-pill svg { width: 13px; height: 13px; color: var(--cyan); }
+.blocked { height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--chrome-hairline); background: var(--chip-bg); font-size: 10px; }
+.toolbar__actions .tool-btn { width: 30px; height: 30px; }
+
+[data-theme='light'] .chrome {
+  --chrome-top: #eef2eb;
+  --chrome-bar: #f4f6f1;
+  --chrome-hairline: rgba(16, 36, 28, .10);
+  --chrome-hover: rgba(16, 44, 32, .055);
+  --chrome-active: rgba(16, 44, 32, .09);
+  --tab-hover: rgba(16, 44, 32, .04);
+  --omnibox-bg: rgba(255, 255, 255, .62);
+  --omnibox-bg-focus: #ffffff;
+  --omnibox-border: rgba(16, 36, 28, .12);
+  --omnibox-inset: inset 0 1px 2px rgba(16, 36, 28, .04);
+  --chip-bg: rgba(16, 44, 32, .045);
+  --kbd-bg: rgba(16, 44, 32, .06);
+}
+[data-theme='light'] .chrome__top, [data-theme='light'] .toolbar { background: var(--chrome-bar); }
+[data-theme='light'] .tab.is-active .tab__bg { background: linear-gradient(180deg, #ffffff, #f8fbf6); border-color: rgba(63, 106, 0, .22); box-shadow: 0 4px 12px -8px rgba(16, 36, 28, .25); }
+[data-theme='light'] .env-chip { background: rgba(255, 255, 255, .65); border-color: rgba(16, 36, 28, .11); color: var(--text-2); }
+[data-theme='light'] .env-chip:hover { background: #ffffff; color: var(--text); }

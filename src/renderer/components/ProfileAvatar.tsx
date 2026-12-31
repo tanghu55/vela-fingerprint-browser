@@ -18,6 +18,7 @@ export function ProfileAvatar({ name, colorTheme, size = 46, radius, running, cl
     height: size,
     borderRadius: radius ?? Math.round(size * 0.31),
     fontSize: Math.max(10, Math.round(size * 0.39)),
+    ['--avatar-from' as string]: colors.from,
     ['--avatar-hue' as string]: colors.via,
     ['--avatar-deep' as string]: colors.to
   };

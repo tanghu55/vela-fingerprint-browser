@@ -40,7 +40,7 @@ const TYPE_META: Record<ActivityType, ActivityMeta> = {
 const FILTERS: { id: ActivityFilter; label: string }[] = [
   { id: 'all', label: '全部' },
   { id: 'launch', label: '启动' },
-  { id: 'env', label: '环境' },
+  { id: 'env', label: '空间' },
   { id: 'proxy', label: '代理' },
   { id: 'data', label: '数据' }
 ];
@@ -108,7 +108,7 @@ export function ActivityPage() {
     if (clearing) return;
     const accepted = await confirm({
       title: '清空活动日志',
-      message: '将删除全部活动记录，且无法恢复。环境、代理与系统设置不会受到影响。',
+      message: '将删除全部活动记录，且无法恢复。空间、代理与系统设置不会受到影响。',
       confirmLabel: '清空全部日志',
       cancelLabel: '保留记录',
       tone: 'danger'
@@ -133,9 +133,9 @@ export function ActivityPage() {
       <div className="act-inner">
         <header className="act-head">
           <div className="act-head__copy">
-            <div className="act-head__kicker"><span className="act-head__kicker-icon"><History size={13} /></span>本机操作轨迹</div>
-            <h1 className="act-head__title">活动日志</h1>
-            <p className="act-head__subtitle">每一次环境启动、指纹调整与网络变更，都按时间顺序妥善记录在本机。</p>
+            <div className="act-head__kicker"><span className="act-head__kicker-icon"><History size={13} /></span>SIGNAL LOG<span className="act-head__sep">/</span>本机操作轨迹</div>
+            <h1 className="act-head__title">动态</h1>
+            <p className="act-head__subtitle">每一次空间启动、指纹调整与网络变更，都按时间顺序妥善记录在本机。</p>
           </div>
           <div className="act-head__actions">
             <Button
@@ -152,8 +152,8 @@ export function ActivityPage() {
             <EmptyState
               icon={<ScrollText size={28} />}
               title="还没有活动记录"
-              description="启动环境、保存指纹或测试代理后，每一次操作都会按日期记录在这里，方便随时回溯。"
-              action={<Button variant="secondary" size="lg" icon={<Layers />} onClick={() => navigate('environments')}>前往环境管理</Button>}
+              description="启动空间、保存指纹或测试代理后，每一次操作都会按日期记录在这里，方便随时回溯。"
+              action={<Button variant="secondary" size="lg" icon={<Layers />} onClick={() => navigate('environments')}>前往空间管理</Button>}
             />
           </div>
         ) : (
@@ -177,7 +177,7 @@ export function ActivityPage() {
                 <EmptyState
                   icon={<ScrollText size={27} />}
                   title="这个分类下还没有记录"
-                  description={`暂时没有与「${activeFilterLabel}」相关的活动。可以切换其他分类，或在使用环境后再回来查看。`}
+                  description={`暂时没有与「${activeFilterLabel}」相关的活动。可以切换其他分类，或在使用空间后再回来查看。`}
                   action={<Button variant="secondary" onClick={() => setFilter('all')}>查看全部活动</Button>}
                 />
               </div>
@@ -203,12 +203,12 @@ export function ActivityPage() {
                                 <div className="act-card__tags">
                                   <span className="act-kind">{meta.label}</span>
                                   {entry.profileId && (profile ? (
-                                    <span className="act-profile" title={`关联环境：${profile.name}`}>
+                                    <span className="act-profile" title={`关联空间：${profile.name}`}>
                                       <ProfileAvatar name={profile.name} colorTheme={profile.colorTheme} size={18} radius={6} />
                                       <span className="act-profile__name">{profile.name}</span>
                                     </span>
                                   ) : (
-                                    <span className="act-profile act-profile--gone"><Layers size={12} aria-hidden="true" />环境已删除</span>
+                                    <span className="act-profile act-profile--gone"><Layers size={12} aria-hidden="true" />空间已删除</span>
                                   ))}
                                 </div>
                                 <time className="act-time" dateTime={entry.createdAt}><Clock3 size={12} aria-hidden="true" />{safeClock(entry.createdAt)}</time>

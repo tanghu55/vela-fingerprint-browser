@@ -21,7 +21,8 @@ import {
 } from '../../shared/presets';
 import { useApp } from '../state/AppContext';
 import { Button, Field, IconButton, Input, Segmented, Select, Textarea, Toggle, cx } from '../components/ui';
-import { ProfileAvatar } from '../components/ProfileAvatar';
+import { BrandMark } from '../components/BrandMark';
+import { SpaceSigil } from '../components/SpaceSigil';
 import { HealthRing } from './Environments';
 import './envs.css';
 
@@ -57,11 +58,11 @@ interface InvalidUrl { line: number; value: string }
 
 /* --------------------------------- presets --------------------------------- */
 
-const TABS: { id: EditorTab; label: string; icon: LucideIcon }[] = [
-  { id: 'basic', label: '基础信息', icon: SlidersHorizontal },
-  { id: 'device', label: '设备指纹', icon: Fingerprint },
-  { id: 'network', label: '网络与隐私', icon: Globe2 },
-  { id: 'advanced', label: '高级', icon: Settings2 }
+const TABS: { id: EditorTab; label: string; hint: string; description: string; icon: LucideIcon }[] = [
+  { id: 'basic', label: '基础信息', hint: '名称、分组与配色', description: '为空间命名、归组，并选择它在星图与列表里的识别色。', icon: SlidersHorizontal },
+  { id: 'device', label: '设备指纹', hint: '系统、硬件与噪声', description: '配置操作系统、硬件参数、Canvas / WebGL / Audio 与地理位置。', icon: Fingerprint },
+  { id: 'network', label: '网络与隐私', hint: '出口路线与地区对齐', description: '绑定代理出口，并让时区、语言与坐标保持一致。', icon: Globe2 },
+  { id: 'advanced', label: '启动与搜索', hint: '启动、扩展与种子', description: '设置启动网址、默认搜索引擎、本地扩展与指纹种子。', icon: Settings2 }
 ];
 
 const OS_PRESETS: { id: OsPlatform; label: string; icon: LucideIcon }[] = [
@@ -90,7 +91,7 @@ const WEBRTC_OPTIONS: { value: WebRtcMode; label: string }[] = [
 const WEBRTC_HINTS: Record<WebRtcMode, string> = {
   proxy: '仅在已配置代理时使用代理通道，尽量隐藏本地地址，同时保留常见音视频功能。',
   disabled: '完全关闭 WebRTC，防护最严格；部分依赖实时通信的网页可能无法正常工作。',
-  real: '使用真实网络环境发起 WebRTC 连接。未配置代理时可用于排查问题；配置代理时存在 IP 泄漏风险。'
+  real: '使用真实网络空间发起 WebRTC 连接。未配置代理时可用于排查问题；配置代理时存在 IP 泄漏风险。'
 };
 
 const CHROME_VERSION_PATTERN = /^\d+(\.\d+){1,3}$/;
@@ -355,7 +356,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
 
   const previewProfile = useMemo<FingerprintProfile>(() => ({
     id: '',
-    name: trimmedName || '未命名环境',
+    name: trimmedName || '未命名空间',
     group: form.group.trim() || '未分组',
     note: form.note,
     colorTheme: form.colorTheme,
@@ -395,7 +396,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     ? lonNum === null ? '请输入有效的经度数字。' : (lonNum < -180 || lonNum > 180) ? '经度需在 -180 至 180 之间。' : ''
     : '';
 
-  const nameError = (attempted || touched.name) && !trimmedName ? '请填写环境名称，便于在列表中识别和管理。' : undefined;
+  const nameError = (attempted || touched.name) && !trimmedName ? '请填写空间名称，便于在列表中识别和管理。' : undefined;
   const chromeError = (attempted || touched.chrome) && !chromeValid ? '请输入 2–4 段数字版本号，例如 156.0.0.0。' : undefined;
   const uaError = (attempted || touched.ua) && uaInvalid ? '自定义模式下，请输入完整的 User-Agent。' : undefined;
   const urlsError = (attempted || touched.urls) && startup.invalid.length > 0
@@ -679,139 +680,114 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
     } catch (error) {
       savingRef.current = false;
       setSaving(false);
-      toast(errorText(error, '保存环境失败，请稍后重试'), 'error');
+      toast(errorText(error, '保存空间失败，请稍后重试'), 'error');
       return;
     }
     savingRef.current = false;
     setSaving(false);
-    toast(`${isEdit ? '已保存' : '已创建'}环境「${saved.name}」`, 'success');
+    toast(`${isEdit ? '已保存' : '已创建'}空间「${saved.name}」`, 'success');
     onSaved?.(saved);
     onCloseRef.current();
   };
+
+  const activeTabIndex = Math.max(0, TABS.findIndex((item) => item.id === tab));
+  const activeTabMeta = TABS[activeTabIndex] ?? TABS[0];
 
   return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
-          className="ed-backdrop"
+          className="ed-backdrop studio-backdrop"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
           onMouseDown={(event) => { if (event.target === event.currentTarget) handleClose(); }}
         >
           <motion.div
-            ref={panelRef} className="ed-shell" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-            initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.85 }}
+            ref={panelRef} className={cx('ed-shell', 'studio-shell', saving && 'is-saving')} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+            initial={{ opacity: 0, y: 26, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: 0.988 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 36, mass: 0.85 }}
           >
-            <aside className="ed-side" aria-label="环境预览与系统预设">
-              <div className="ed-preview">
-                <div className="ed-preview__top">
-                  <span className="ed-preview__eyebrow"><Fingerprint size={13} aria-hidden="true" />指纹预览</span>
-                  <span className="ed-preview__seed" title={`指纹种子：${form.seed}`}>种子 {(form.seed || '—').slice(0, 6)}</span>
-                </div>
-                <div className="ed-preview__identity">
-                  <div className="ed-preview__avatar">
-                    <ProfileAvatar name={trimmedName || '未命名环境'} colorTheme={form.colorTheme} size={74} radius={24} />
-                  </div>
-                  <div className="ed-preview__name-wrap">
-                    <h3 className="ed-preview__name" title={trimmedName || '未命名环境'}>{trimmedName || '未命名环境'}</h3>
-                    <span className="ed-preview__group">{form.group.trim() || '未分组'}</span>
-                  </div>
-                </div>
-                <div className="ed-preview__summary">
-                  <span><OsPresetIcon os={fp.os} size={13} />{OS_LABELS[fp.os]}</span>
-                  <span title={selectedProxy ? `${selectedProxy.name} · ${selectedProxy.protocol.toUpperCase()} · ${selectedProxy.host}:${selectedProxy.port}` : '未配置代理，使用本机网络直连'}>
-                    <Network size={13} aria-hidden="true" /><span className="ed-preview__proxy-text">{selectedProxy ? `${selectedProxy.name} · ${selectedProxy.protocol.toUpperCase()}` : '直连 · 本机网络'}</span>
-                  </span>
-                </div>
-                <div className="ed-preview__health">
-                  <HealthRing score={health.score} size={80} stroke={6.5} className="ed-preview-ring" />
-                  <div className="ed-preview__health-copy">
-                    <span className="ed-preview__health-label">环境健康度</span>
-                    <strong>{healthTitle}</strong>
-                    <span className="ed-preview__health-meta">{passedChecks} / {health.checks.length} 项检查通过</span>
-                  </div>
-                </div>
+            <header className="studio-topbar">
+              <div className="studio-topbar__brand">
+                <BrandMark size={24} showWordmark tagline="" />
+                <span className="studio-topbar__divider" aria-hidden="true" />
+                <span className="studio-topbar__label"><i />SPACE STUDIO</span>
               </div>
-
-              <div className="ed-checks">
-                <div className="ed-checks__head">
-                  <span>健康检查</span>
-                  <span className={cx('ed-checks__count', passedChecks === health.checks.length && 'is-perfect')}>{passedChecks}/{health.checks.length} 项通过</span>
-                </div>
-                <ul className="ed-checks__list">
-                  {health.checks.map((check) => (
-                    <li key={check.label} className={cx('ed-check', check.ok ? 'is-ok' : 'is-warn')} title={check.hint}>
-                      {check.ok ? <CheckCircle2 size={14} aria-hidden="true" /> : <CircleAlert size={14} aria-hidden="true" />}
-                      <span className="ed-check__label">{check.label}</span>
-                      <span className="ed-check__state">{check.ok ? '通过' : '需优化'}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="studio-topbar__mode"><span className="is-active">{isEdit ? '编辑空间' : '新建空间'}</span><span>单个编辑</span></div>
+              <div className="studio-topbar__actions">
+                <Button variant="ghost" onClick={handleClose} disabled={saving}>取消</Button>
+                <Button variant="primary" icon={<Check />} loading={saving} onClick={() => { void handleSave(); }}>
+                  {saving ? '正在保存…' : isEdit ? '保存并应用' : '创建并应用'}
+                </Button>
               </div>
+            </header>
 
-              <div className="ed-os-section">
-                <div className="ed-side-heading"><span>系统预设</span><small>点击应用</small></div>
-                <div className="ed-os-grid" role="group" aria-label="系统预设">
-                  {OS_PRESETS.map((preset) => {
-                    const Icon = preset.icon;
-                    const active = fp.os === preset.id;
+            <div className="studio-body">
+              <aside className="studio-rail" aria-label="空间设置章节">
+                <div className="studio-rail__label">SETUP / 空间设置</div>
+                <nav className="studio-chapters" role="tablist" aria-label="空间配置分类">
+                  {TABS.map((item, index) => {
+                    const Icon = item.icon;
+                    const selected = tab === item.id;
+                    const passed = index < activeTabIndex;
                     return (
                       <button
-                        key={preset.id} type="button" className={cx('ed-os-card', active && 'is-active')}
-                        aria-pressed={active} title={`应用 ${preset.label} 系统预设`} disabled={saving}
-                        onClick={() => handleOsChange(preset.id)}
+                        key={item.id} id={'ed-tab-' + item.id} type="button" role="tab"
+                        aria-selected={selected} aria-controls={selected ? 'ed-panel-' + item.id : undefined} tabIndex={selected ? 0 : -1}
+                        className={cx('studio-chapter', selected && 'is-active', passed && 'is-done')}
+                        onClick={() => switchTab(item.id)}
+                        onKeyDown={(event) => handleTabKeyDown(event, index)}
                       >
-                        <Icon size={18} aria-hidden="true" /><span>{preset.label}</span>
+                        <span className="studio-chapter__no">{'0' + (index + 1)}</span>
+                        <span className="studio-chapter__text"><strong><Icon size={13} aria-hidden="true" />{item.label}</strong><small>{item.hint}</small></span>
+                        {selected ? <span className="studio-chapter__here" aria-hidden="true" /> : passed ? <Check size={12} aria-hidden="true" /> : null}
                       </button>
                     );
                   })}
-                </div>
-                <Button variant="secondary" icon={<Dices />} full disabled={saving} onClick={handleRandomize}>随机重新生成</Button>
-              </div>
-            </aside>
-
-            <main className="ed-main">
-              <div className="ed-header">
-                <div className="ed-header__copy">
-                  <span className="ed-header__icon" aria-hidden="true"><Sparkles size={19} /></span>
-                  <div>
-                    <h2 id={titleId} className="ed-header__title">{isEdit ? '编辑环境' : '新建浏览器环境'}</h2>
-                    <p className="ed-header__subtitle">{isEdit ? '微调设备指纹、网络与启动偏好，保存后生效。' : '组合系统、硬件与网络特征，为新的浏览器身份配置专属参数。'}</p>
+                </nav>
+                <div className="studio-rail__spacer" />
+                <div className="studio-rail__os">
+                  <div className="studio-rail__oshead"><span>系统预设</span><small>点击应用</small></div>
+                  <div className="studio-os-grid" role="group" aria-label="系统预设">
+                    {OS_PRESETS.map((preset) => {
+                      const Icon = preset.icon;
+                      const active = fp.os === preset.id;
+                      return (
+                        <button
+                          key={preset.id} type="button" className={cx('studio-os', active && 'is-active')}
+                          aria-pressed={active} title={'应用 ' + preset.label + ' 系统预设'} disabled={saving}
+                          onClick={() => handleOsChange(preset.id)}
+                        >
+                          <Icon size={16} aria-hidden="true" /><span>{preset.id === 'linux' ? 'Ubuntu' : preset.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
+                  <Button variant="secondary" size="sm" icon={<Dices />} full disabled={saving} onClick={handleRandomize}>随机重新生成</Button>
                 </div>
-                <IconButton label="关闭编辑器" onClick={handleClose} disabled={saving}><X /></IconButton>
-              </div>
+                <div className="studio-seed">
+                  <div className="studio-seed__top"><span>SEED</span><span>SPACE</span></div>
+                  <code title={form.seed}>{form.seed || '—'}</code>
+                </div>
+              </aside>
 
-              <div className="ed-tabs" role="tablist" aria-label="环境配置分类">
-                {TABS.map((item, index) => {
-                  const Icon = item.icon;
-                  const selected = tab === item.id;
-                  return (
-                    <button
-                      key={item.id} id={`ed-tab-${item.id}`} type="button" role="tab"
-                      aria-selected={selected} aria-controls={selected ? `ed-panel-${item.id}` : undefined} tabIndex={selected ? 0 : -1}
-                      className={cx('ed-tab', selected && 'is-active')} onClick={() => switchTab(item.id)}
-                      onKeyDown={(event) => handleTabKeyDown(event, index)}
-                    >
-                      {selected && <motion.span layoutId="ed-tab-indicator" className="ed-tab__bg" transition={{ type: 'spring', stiffness: 520, damping: 38 }} />}
-                      <span className="ed-tab__inner"><Icon size={15} aria-hidden="true" />{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="ed-scroll" ref={scrollRef}>
-                <motion.div
-                  key={tab} id={`ed-panel-${tab}`} role="tabpanel" aria-labelledby={`ed-tab-${tab}`} className="ed-panel"
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <fieldset className="ed-fieldset" disabled={saving}>
+              <main className="studio-form">
+                <div className="studio-form__head">
+                  <div className="kicker"><b>STEP {'0' + (activeTabIndex + 1)}</b><span>/</span><span>04</span><span>·</span><span>{activeTabMeta.id.toUpperCase()}</span></div>
+                  <h2 id={titleId}>{activeTabMeta.label}</h2>
+                  <p>{activeTabMeta.description}</p>
+                </div>
+                <div className="studio-scroll" ref={scrollRef}>
+                  <motion.div
+                    key={tab} id={'ed-panel-' + tab} role="tabpanel" aria-labelledby={'ed-tab-' + tab} className="studio-panel"
+                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                                      <fieldset className="ed-fieldset" disabled={saving}>
                     {tab === 'basic' && (
                       <section className="ed-block">
-                        <SectionHead icon={<Palette size={17} />} title="身份与外观" description="这些信息用于识别和归类环境，不会影响浏览器指纹。" />
+                        <SectionHead icon={<Palette size={17} />} title="身份与外观" description="这些信息用于识别和归类空间，不会影响浏览器指纹。" />
                         <div className="ed-fields">
                           <div className="ed-name-row">
-                            <Field label="环境名称" required htmlFor="ed-name" error={nameError} hint="建议使用业务或账号名称，便于在列表中快速定位。">
+                            <Field label="空间名称" required htmlFor="ed-name" error={nameError} hint="建议使用业务或账号名称，便于在列表中快速定位。">
                               <Input
                                 ref={nameRef} id="ed-name" className={cx('ed-input', nameError && 'is-invalid')}
                                 value={form.name} maxLength={48} placeholder="例如：北美店铺 · 主账号" autoComplete="off" spellCheck={false}
@@ -986,7 +962,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                             {fp.webrtcMode === 'real' && selectedProxy && (
                               <div className="ed-alert ed-alert--warn" role="status">
                                 <ShieldAlert size={16} aria-hidden="true" />
-                                <span>当前环境已配置代理，真实 WebRTC 模式可能绕过代理暴露本机 IP。建议改用「仅代理」或「已禁用」。</span>
+                                <span>当前空间已配置代理，真实 WebRTC 模式可能绕过代理暴露本机 IP。建议改用「仅代理」或「已禁用」。</span>
                               </div>
                             )}
                           </div>
@@ -1026,7 +1002,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                           <div className="ed-fields ed-fields--tight">
                             <ToggleRow
                               icon={<MapPin size={17} />} tone="cyan" title="启用地理位置"
-                              description="让网页的地理定位 API 返回下方坐标，而不是根据当前网络环境推断的位置。"
+                              description="让网页的地理定位 API 返回下方坐标，而不是根据当前网络空间推断的位置。"
                               checked={fp.geoEnabled} onChange={(next) => patchFp({ geoEnabled: next })}
                             />
                             <AnimatePresence initial={false}>
@@ -1059,7 +1035,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                         </section>
 
                         <section className="ed-block">
-                          <SectionHead icon={<Network size={17} />} title="网络出口" description="为当前环境绑定专属代理节点，让账号之间的网络身份彼此隔离。" />
+                          <SectionHead icon={<Network size={17} />} title="网络出口" description="为当前空间绑定专属代理节点，让账号之间的网络身份彼此隔离。" />
                           <div className="ed-fields">
                             {selectedProxy ? (
                               <div className={cx('ed-exit-match', exitRegionMatched && 'is-matched')}>
@@ -1104,7 +1080,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                             )}
                             <Field
                               label="代理节点" htmlFor="ed-proxy"
-                              hint={selectedProxy ? `已选择「${selectedProxy.name}」，该节点将作为此环境的网络出口。` : '直连将使用本机网络出口，建议为需要隔离的环境分配独立代理。'}
+                              hint={selectedProxy ? `已选择「${selectedProxy.name}」，该节点将作为此空间的网络出口。` : '直连将使用本机网络出口，建议为需要隔离的空间分配独立代理。'}
                             >
                               <div className="ed-proxy-row">
                                 <Select id="ed-proxy" value={proxyValue} onChange={(event) => updateForm({ proxyId: event.target.value || null })}>
@@ -1139,7 +1115,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                         <section className="ed-block">
                           <SectionHead icon={<ShieldCheck size={17} />} title="隐私防护" description="减少跨站追踪信号，让每次浏览都更克制、更干净。" />
                           <div className="ed-toggle-list">
-                            <ToggleRow icon={<ShieldCheck size={17} />} tone="accent" title="阻止常见追踪器" description="拦截广告、分析与跨站追踪脚本，减少环境被关联的风险；极少数站点功能可能受影响。" checked={fp.blockTrackers} onChange={(next) => patchFp({ blockTrackers: next })} />
+                            <ToggleRow icon={<ShieldCheck size={17} />} tone="accent" title="阻止常见追踪器" description="拦截广告、分析与跨站追踪脚本，减少空间被关联的风险；极少数站点功能可能受影响。" checked={fp.blockTrackers} onChange={(next) => patchFp({ blockTrackers: next })} />
                             <ToggleRow icon={<EyeOff size={17} />} tone="violet" title="发送 Do Not Track 信号" description="在请求头与 navigator.doNotTrack 中声明拒绝追踪，部分站点可能不会遵守该信号。" checked={fp.doNotTrack} onChange={(next) => patchFp({ doNotTrack: next })} />
                           </div>
                         </section>
@@ -1149,7 +1125,7 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                     {tab === 'advanced' && (
                       <>
                         <section className="ed-block">
-                          <SectionHead icon={<Link2 size={17} />} title="启动与搜索" description="设定环境打开时自动访问的页面，以及默认的搜索服务。" />
+                          <SectionHead icon={<Link2 size={17} />} title="启动与搜索" description="设定空间打开时自动访问的页面，以及默认的搜索服务。" />
                           <div className="ed-fields">
                             <Field
                               label="启动时打开的网址" htmlFor="ed-urls" error={urlsError}
@@ -1173,13 +1149,13 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
 
                         <section className="ed-block">
                           <SectionHead
-                            icon={<Component size={17} />} title="本地扩展" description="从本机加载未打包的 Chromium 扩展，扩展仅在当前环境内生效。"
+                            icon={<Component size={17} />} title="本地扩展" description="从本机加载未打包的 Chromium 扩展，扩展仅在当前空间内生效。"
                             action={<Button variant="secondary" size="sm" icon={<FolderOpen />} loading={pickingExt} onClick={() => { void handlePickExtension(); }}>{pickingExt ? '正在选择…' : '添加扩展目录'}</Button>}
                           />
                           {form.extensions.length === 0 ? (
                             <div className="ed-ext-empty">
                               <span className="ed-ext-empty__icon" aria-hidden="true"><FolderOpen size={20} /></span>
-                              <div><strong>尚未添加本地扩展</strong><p>选择包含 manifest.json 的已解压扩展目录，即可随环境启动加载。</p></div>
+                              <div><strong>尚未添加本地扩展</strong><p>选择包含 manifest.json 的已解压扩展目录，即可随空间启动加载。</p></div>
                             </div>
                           ) : (
                             <ul className="ed-ext-list">
@@ -1198,26 +1174,59 @@ export function EnvEditor({ open, profile, onClose, onSaved }: EnvEditorProps) {
                         <section className="ed-block ed-block--seed">
                           <div className="ed-seed">
                             <span className="ed-block__icon" aria-hidden="true"><Fingerprint size={17} /></span>
-                            <div className="ed-seed__copy"><strong>指纹种子</strong><p>用于稳定生成噪声序列。编辑现有环境时种子保持不变；重新生成设备指纹时会自动更换。</p></div>
+                            <div className="ed-seed__copy"><strong>指纹种子</strong><p>用于稳定生成噪声序列。编辑现有空间时种子保持不变；重新生成设备指纹时会自动更换。</p></div>
                             <code title={form.seed}>{form.seed}</code>
                           </div>
                         </section>
                       </>
                     )}
                   </fieldset>
-                </motion.div>
-              </div>
-
-              <div className="ed-footer">
-                <span className="ed-footer__note"><LockKeyhole size={13} aria-hidden="true" />仅保存在本机，{isEdit ? '保存后' : '创建后'}生效</span>
-                <div className="ed-footer__actions">
-                  <Button variant="ghost" onClick={handleClose} disabled={saving}>取消</Button>
-                  <Button variant="primary" icon={<Check />} loading={saving} onClick={() => { void handleSave(); }}>
-                    {saving ? '正在保存…' : isEdit ? '保存更改' : '创建并保存'}
-                  </Button>
+                  </motion.div>
                 </div>
-              </div>
-            </main>
+                <div className="studio-footnote"><LockKeyhole size={13} aria-hidden="true" /><span>仅保存在本机，{isEdit ? '保存后' : '创建后'}生效。已打开的空间窗口不会丢失当前页面。</span></div>
+              </main>
+
+              <aside className="studio-preview" aria-label="空间实时预览">
+                <div className="studio-preview__head"><span className="eyebrow">LIVE PASSPORT / 实时预览</span><span className="studio-sync"><i />同步中</span></div>
+                <div className="studio-passport">
+                  <div className="studio-passport__top">
+                    <SpaceSigil name={trimmedName || '未命名空间'} colorTheme={form.colorTheme} seed={form.seed} size={50} radius={15} />
+                    <div className="studio-passport__name">
+                      <h3 title={trimmedName || '未命名空间'}>{trimmedName || '未命名空间'}</h3>
+                      <small>{form.group.trim() || '未分组'} · {isEdit ? '保存后生效' : '创建后生效'}</small>
+                      <div className="studio-passport__chips"><span>{OS_LABELS[fp.os]}</span><span>Chrome {fp.chromeVersion}</span></div>
+                    </div>
+                  </div>
+                  <div className="studio-passport__health">
+                    <HealthRing score={health.score} size={62} stroke={5} className="ed-preview-ring studio-ring" />
+                    <div className="studio-passport__health-copy"><strong>空间配置健康</strong><span>{passedChecks} / {health.checks.length} 项检查通过 · 可随时在自检页复测</span></div>
+                  </div>
+                  <div className="ed-checks studio-checks">
+                    <ul className="ed-checks__list">
+                      {health.checks.map((check) => (
+                        <li key={check.label} className={cx('ed-check', check.ok ? 'is-ok' : 'is-warn')} title={check.hint}>
+                          {check.ok ? <CheckCircle2 size={13} aria-hidden="true" /> : <CircleAlert size={13} aria-hidden="true" />}
+                          <span className="ed-check__label">{check.label}</span>
+                          <span className="ed-check__state">{check.ok ? '通过' : '需优化'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div className="studio-snapshot">
+                  <div className="studio-snapshot__head"><span>当前配置 / SNAPSHOT</span><span className="mono">{OS_LABELS[fp.os]} · {fp.timezone}</span></div>
+                  <div className="studio-snapshot__row"><span>出口</span><b>{selectedProxy ? selectedProxy.name : '直连 · 本机网络'}</b></div>
+                  <div className="studio-snapshot__row"><span>语言 / 时区</span><b>{fp.languages[0] || '—'} · {fp.timezone}</b></div>
+                  <div className="studio-snapshot__row"><span>Canvas / WebGL / Audio</span><b>{[fp.canvasNoise, fp.webglNoise, fp.audioNoise].map((on) => on ? '开' : '关').join(' / ')}</b></div>
+                  <div className="studio-snapshot__row"><span>WebRTC</span><b>{fp.webrtcMode === 'proxy' ? '仅代理模式' : fp.webrtcMode === 'disabled' ? '已禁用' : '真实模式'}</b></div>
+                </div>
+                <div className="studio-preview__note">
+                  <b>这不是“匿名保证”，而是可核对的状态。</b>
+                  健康评分只检查当前空间配置是否自洽；实际访问结果仍取决于代理质量、目标站点策略与使用方式。
+                  <span className="mono">SEED · {(form.seed || 'AFB600').slice(0, 6).toUpperCase()}</span>
+                </div>
+              </aside>
+            </div>
           </motion.div>
         </motion.div>
       )}

@@ -1,12 +1,20 @@
-/* Vela design tokens — shared by every surface */
+/* Vela Atlas design tokens — shared by every surface */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/SpaceGrotesk-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --font-sans: 'Manrope Variable', 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
-  --font-display: 'Manrope Variable', 'SF Pro Display', 'PingFang SC', sans-serif;
+  --font-sans: 'Avenir Next', 'Manrope Variable', 'PingFang SC', 'Helvetica Neue', sans-serif;
+  --font-display: 'Space Grotesk', 'Avenir Next', 'PingFang SC', 'Helvetica Neue', sans-serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
-  --sidebar-w: 216px;
+  --sidebar-w: 224px;
   --topbar-h: 56px;
-  --page-gutter: clamp(24px, 2.6vw, 44px);
-  --page-width: 1390px;
+  --page-gutter: clamp(20px, 2vw, 28px);
+  --page-width: 1440px;
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 11px;
@@ -21,79 +29,86 @@
   --success-soft: color-mix(in srgb, var(--success) 10%, transparent);
   --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
   --warning-soft: color-mix(in srgb, var(--warning) 11%, transparent);
-  --glow-accent: 0 1px 2px #12233812;
+  --glow-accent: 0 10px 26px -14px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   --hero-border: var(--border);
   --glass: var(--surface-solid);
 }
 
 :root, [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #10141b;
-  --sidebar: #151a22;
-  --bg-elevated: #191f28;
-  --surface: #1b222c;
-  --surface-2: #202732;
-  --surface-3: #2a3340;
-  --surface-solid: #1b222c;
-  --surface-solid-2: #202732;
-  --border: #2b3340;
-  --border-strong: #404b5c;
-  --text: #f1f4f8;
-  --text-2: #bdc6d3;
-  --text-3: #96a3b6;
-  --input-bg: #131923;
-  --hover: #ffffff0b;
-  --accent: #71dfc3;
-  --accent-strong: #8cecd4;
-  --accent-text: #77e1c6;
-  --accent-ink: #072a24;
-  --violet: #b3a5ff;
-  --cyan: #65cddd;
-  --orange: #fdb46a;
-  --pink: #ff96c4;
+  --bg: #05080d;
+  --sidebar: #080d15;
+  --bg-elevated: #0c131d;
+  --surface: #0c131d;
+  --surface-2: #111a26;
+  --surface-3: #172231;
+  --surface-solid: #0c131d;
+  --surface-solid-2: #111a26;
+  --border: rgba(156, 184, 220, 0.10);
+  --border-strong: rgba(170, 196, 230, 0.18);
+  --text: #f1f5f1;
+  --text-2: #a9b6c7;
+  --text-3: #6d7e93;
+  --input-bg: #080d15;
+  --hover: rgba(255, 255, 255, 0.05);
+  --accent: #c8f76b;
+  --accent-strong: #dcff98;
+  --accent-text: #c8f76b;
+  --accent-ink: #0a1303;
+  --violet: #9d8cff;
+  --cyan: #4de2cf;
+  --teal: #4de2cf;
+  --orange: #ffb86b;
+  --pink: #ff8fa3;
+  --sky: #6fc7ff;
+  --rose: #ff8fa3;
   --success: #6bd7a6;
   --danger: #ff8690;
-  --warning: #ffc274;
-  --scrim: #02060db3;
-  --shadow-sm: 0 1px 3px #0002;
-  --shadow-md: 0 8px 20px #02061140;
-  --shadow-lg: 0 26px 80px #02061177;
-  --scrollbar: #ffffff25;
+  --warning: #ffb86b;
+  --scrim: rgba(2, 6, 13, 0.72);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 10px 26px rgba(2, 6, 17, 0.28);
+  --shadow-lg: 0 30px 80px rgba(2, 6, 17, 0.5);
+  --scrollbar: rgba(255, 255, 255, 0.14);
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f8fa;
-  --sidebar: #eff2f5;
-  --bg-elevated: #fff;
-  --surface: #fff;
-  --surface-2: #f4f6f8;
-  --surface-3: #e6ebf0;
-  --surface-solid: #fff;
-  --surface-solid-2: #f8f9fb;
-  --border: #e0e5ea;
-  --border-strong: #cbd3db;
-  --text: #18212d;
-  --text-2: #495769;
-  --text-3: #657387;
-  --input-bg: #fcfdfe;
-  --hover: #162c420d;
-  --accent: #087665;
-  --accent-strong: #056352;
-  --accent-text: #046959;
-  --accent-ink: #fff;
-  --violet: #7156ce;
-  --cyan: #08758a;
-  --orange: #b75e11;
-  --pink: #bb437f;
+  --bg: #f4f6f1;
+  --sidebar: #eef2eb;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #edf2eb;
+  --surface-3: #dfe6dd;
+  --surface-solid: #ffffff;
+  --surface-solid-2: #f7f9f5;
+  --border: #dce4da;
+  --border-strong: #c6d1c5;
+  --text: #0c1420;
+  --text-2: #3f4d5e;
+  --text-3: #6b798a;
+  --input-bg: #fbfcfa;
+  --hover: rgba(16, 44, 32, 0.055);
+  --accent: #c9f56b;
+  --accent-strong: #d8ff8c;
+  --accent-text: #3f6a00;
+  --accent-ink: #0a1303;
+  --violet: #5b4bd6;
+  --cyan: #0f766e;
+  --teal: #0f766e;
+  --orange: #b2600f;
+  --pink: #b83c70;
+  --sky: #1878b8;
+  --rose: #b83c70;
   --success: #13704a;
-  --danger: #bf3545;
-  --warning: #995810;
-  --scrim: #15233457;
-  --shadow-sm: 0 1px 3px #1e2c3e09;
-  --shadow-md: 0 8px 24px #1e2c3e0e, 0 1px 3px #1e2c3e08;
-  --shadow-lg: 0 28px 84px #15243829, 0 4px 12px #1524380a;
-  --scrollbar: #1e2c3e30;
+  --danger: #be3a4b;
+  --warning: #8f5a00;
+  --scrim: rgba(21, 35, 52, 0.34);
+  --shadow-sm: 0 1px 3px rgba(30, 44, 62, 0.06);
+  --shadow-md: 0 8px 24px rgba(30, 44, 62, 0.08), 0 1px 3px rgba(30, 44, 62, 0.04);
+  --shadow-lg: 0 28px 84px rgba(21, 36, 56, 0.18), 0 4px 12px rgba(21, 36, 56, 0.05);
+  --scrollbar: rgba(30, 44, 62, 0.2);
+  --glow-accent: 0 8px 22px -12px rgba(95, 140, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 * { box-sizing: border-box; }
@@ -101,7 +116,7 @@ html, body, #root { height: 100%; }
 body {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--text);
   background: var(--bg);
@@ -115,8 +130,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 img, svg { display: block; }
-::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--text); }
-:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--text); }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 78%, transparent); outline-offset: 2px; }
 input, textarea { user-select: text; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

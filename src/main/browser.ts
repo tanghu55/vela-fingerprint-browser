@@ -289,7 +289,7 @@ export class BrowserManager {
   private toTabInfo(ctx: BrowserContext, tab: BrowserTab): TabInfo {
     return {
       id: tab.id,
-      title: tab.title || (tab.isNewTab ? '新标签页' : tab.isDiagnostic ? '环境自检' : '新标签页'),
+      title: tab.title || (tab.isNewTab ? '新标签页' : tab.isDiagnostic ? '空间自检' : '新标签页'),
       url: tab.url,
       displayUrl: tab.displayUrl,
       ...(tab.favicon ? { favicon: tab.favicon } : {}),
@@ -366,13 +366,13 @@ export class BrowserManager {
         return;
       }
       if (url.startsWith(this.diagnosticUrlBase())) {
-        tab.isNewTab = false; tab.isDiagnostic = true; tab.url = 'vela://diagnostic'; tab.displayUrl = 'vela://diagnostic'; tab.title = '环境自检'; tab.favicon = undefined;
+        tab.isNewTab = false; tab.isDiagnostic = true; tab.url = 'vela://diagnostic'; tab.displayUrl = 'vela://diagnostic'; tab.title = '空间自检'; tab.favicon = undefined;
         return;
       }
     } catch { /* ignore */ }
     tab.isNewTab = false; tab.isDiagnostic = false; tab.url = url;
     tab.displayUrl = url === 'about:blank' ? '' : url;
-    if (!tab.title || tab.title === '新标签页' || tab.title === '环境自检') tab.title = this.hostOf(url);
+    if (!tab.title || tab.title === '新标签页' || tab.title === '空间自检') tab.title = this.hostOf(url);
   }
 
   private hostOf(url: string): string {
@@ -422,9 +422,14 @@ export class BrowserManager {
       if (target === '__newtab__') {
         tab.isNewTab = true; tab.isDiagnostic = false; tab.url = ''; tab.displayUrl = ''; tab.title = '新标签页';
         this.emitState(ctx);
-        await wc.loadFile(this.rendererFile('newtab.html'), { query: { name: profile.name, theme: this.getResolvedTheme(), color: profile.colorTheme, engine: profile.searchEngine } });
+        await wc.loadFile(this.rendererFile('newtab.html'), { query: {
+          name: profile.name, theme: this.getResolvedTheme(), color: profile.colorTheme, engine: profile.searchEngine,
+          os: profile.fingerprint.os, tz: profile.fingerprint.timezone, lang: profile.fingerprint.languages[0] || '',
+          webrtc: profile.fingerprint.webrtcMode, proxy: profile.proxyId ? '1' : '0',
+          seed: (profile.seed || '').slice(0, 6), chrome: profile.fingerprint.chromeVersion
+        } });
       } else if (target === '__diagnostic__') {
-        tab.isNewTab = false; tab.isDiagnostic = true; tab.url = 'vela://diagnostic'; tab.displayUrl = 'vela://diagnostic'; tab.title = '环境自检';
+        tab.isNewTab = false; tab.isDiagnostic = true; tab.url = 'vela://diagnostic'; tab.displayUrl = 'vela://diagnostic'; tab.title = '空间自检';
         this.emitState(ctx);
         await wc.loadFile(this.rendererFile('diagnostic.html'), { query: { name: profile.name, theme: this.getResolvedTheme() } });
       } else {
@@ -560,7 +565,7 @@ export class BrowserManager {
       }
     }
     const profile = this.store.getProfile(profileId);
-    if (!profile) return { ok: false, error: '环境不存在或已被删除' };
+    if (!profile) return { ok: false, error: '空间不存在或已被删除' };
     if (this.launching.has(profileId)) return { ok: true };
     this.launching.add(profileId);
     let ctx: BrowserContext | undefined;
@@ -618,7 +623,7 @@ export class BrowserManager {
       console.error('[browser] launch failed:', error);
       if (ctx && !ctx.closed) { try { ctx.win.destroy(); } catch { /* ignore */ } }
       const message = error instanceof Error ? error.message : String(error);
-      return { ok: false, error: '启动环境失败：' + message };
+      return { ok: false, error: '启动空间失败：' + message };
     } finally {
       this.launching.delete(profileId);
     }
@@ -820,10 +825,10 @@ export class BrowserManager {
       { label: '空间设置 · ' + OS_LABELS[profile.fingerprint.os], enabled: false },
       { type: 'separator' },
       { label: '新建标签页', accelerator: 'CommandOrControl+T', click: () => { void this.createTab(ctx, '__newtab__', { activate: true, focus: true }); } },
-      { label: '打开环境自检', click: () => { void this.openDiagnostic(ctx); } },
+      { label: '打开空间自检', click: () => { void this.openDiagnostic(ctx); } },
       { label: '复制当前页面地址', enabled: Boolean(active && active.url && !active.isDiagnostic), click: () => { if (active && active.url) clipboard.writeText(active.url); } },
       { type: 'separator' },
-      { label: '清除此环境的浏览数据', click: () => { void this.clearBrowsingData(ctx.profileId, ctx); } },
+      { label: '清除此空间的浏览数据', click: () => { void this.clearBrowsingData(ctx.profileId, ctx); } },
       { label: '打开 Vela 项目主页', click: () => { const url = 'https://github.com/tanghu55/vela-fingerprint-browser'; if (this.onExternal) this.onExternal(url); else void shell.openExternal(url); } },
       { type: 'separator' },
       { label: '关闭窗口', click: () => { try { ctx.win.close(); } catch { /* ignore */ } } }
@@ -838,7 +843,7 @@ export class BrowserManager {
     await ses.clearCache();
     try { const anySes = ses as unknown as { clearAuthCache?: () => Promise<void> }; if (anySes.clearAuthCache) await anySes.clearAuthCache(); } catch { /* ignore */ }
     const profile = this.store.getProfile(profileId);
-    if (profile) this.store.addActivity('clear', '已清除环境「' + profile.name + '」的浏览数据', 'Cookie、本地存储、缓存与登录状态已重置', profile.id);
+    if (profile) this.store.addActivity('clear', '已清除空间「' + profile.name + '」的浏览数据', 'Cookie、本地存储、缓存与登录状态已重置', profile.id);
     if (liveCtx && !liveCtx.closed) {
       liveCtx.blockedCount = 0;
       const active = this.activeTab(liveCtx);
@@ -892,7 +897,7 @@ export class BrowserManager {
 
   getInitData(ctx: BrowserContext): BrowserInitData {
     const profile = this.store.getProfile(ctx.profileId);
-    if (!profile) throw new Error('环境不存在');
+    if (!profile) throw new Error('空间不存在');
     return {
       windowId: ctx.win.id,
       profile,
@@ -904,7 +909,7 @@ export class BrowserManager {
 
   async evalInActiveTab(profileId: string, code: string): Promise<unknown> {
     const ctx = this.findContextByProfile(profileId);
-    if (!ctx) throw new Error('环境未在运行');
+    if (!ctx) throw new Error('空间未在运行');
     const active = this.activeTab(ctx);
     if (!active) throw new Error('没有活动标签页');
     return active.view.webContents.executeJavaScript(code, true);

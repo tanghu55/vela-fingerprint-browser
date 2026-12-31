@@ -15,7 +15,7 @@ import { VelaMark } from './browser/VelaMark';
 /* ------------------------------ 页面参数与主题 ------------------------------ */
 
 const params = new URLSearchParams(window.location.search);
-const ENV_NAME = (params.get('name') ?? '').trim() || '默认环境';
+const ENV_NAME = (params.get('name') ?? '').trim() || '默认空间';
 const THEME: 'dark' | 'light' = params.get('theme') === 'light' ? 'light' : 'dark';
 document.documentElement.dataset.theme = THEME;
 
@@ -155,9 +155,9 @@ function DiagnosticPage() {
         <div className="diag__brand">
           <VelaMark size={30} className="diag__logo" />
           <span className="diag__wordmark">Vela<span className="diag__wordmark-dot">.</span></span>
-          <span className="env-pill" title={'环境自检：' + ENV_NAME}>
+          <span className="env-pill" title={'空间自检：' + ENV_NAME}>
             <span className="env-pill__dot" aria-hidden="true" />
-            <span className="env-pill__label">环境自检</span>
+            <span className="env-pill__label">空间自检</span>
             <span className="env-pill__sep" aria-hidden="true">·</span>
             <span className="env-pill__name">{ENV_NAME}</span>
           </span>
@@ -168,7 +168,7 @@ function DiagnosticPage() {
             className="btn btn--ghost"
             onClick={handleReload}
             whileTap={reduce ? undefined : { scale: 0.96 }}
-            title="重新读取当前环境的全部指纹项"
+            title="重新读取当前空间的全部指纹项"
           >
             <RefreshCw size={15} strokeWidth={2.15} aria-hidden="true" />
             <span>重新检测</span>

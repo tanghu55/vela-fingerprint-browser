@@ -10,6 +10,30 @@ body { overflow: hidden; }
 .app-content { position: relative; z-index: 1; flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .app-page { width: 100%; min-width: 0; min-height: 100%; }
 
+/* Management window palette */
+[data-theme='dark'] body {
+  --bg: #090b10;
+  --sidebar: #0e1118;
+  --bg-elevated: #13171f;
+  --surface: #171b25;
+  --surface-2: #1c212c;
+  --surface-3: #2a303d;
+  --surface-solid: #181d27;
+  --surface-solid-2: #1d222e;
+  --input-bg: #10141c;
+  --border: #252a35;
+  --border-strong: #363d4c;
+  --text-2: #b7bfce;
+  --text-3: #919bad;
+  --accent: #b9f36b;
+  --accent-strong: #ccff8c;
+  --accent-ink: #132006;
+  --accent-text: var(--accent);
+  --accent-soft: #b9f36b18;
+  --glow-accent: inset 0 1px 0 #ffffff4d, 0 4px 18px -8px #acfa4f66;
+  --glass: #111722ef;
+}
+
 /* Application frame */
 .boot, .boot__inner { display: grid; place-items: center; }
 .boot { height: 100%; }
@@ -22,7 +46,7 @@ body { overflow: hidden; }
 .brand__tagline { font-size: 11px; color: var(--text-3); }
 .sidebar {
   display: flex; flex-direction: column; flex: 0 0 var(--sidebar-w); min-width: 0;
-  background: var(--sidebar); border-right: 1px solid var(--border); height: 100%;
+  background: radial-gradient(140% 24% at 10% 0%, var(--accent-soft), transparent 85%), var(--sidebar); border-right: 1px solid var(--border); height: 100%;
 }
 .sidebar__drag { height: 48px; flex: none; -webkit-app-region: drag; }
 .sidebar__brand { padding: 4px 21px 24px; line-height: 1; -webkit-app-region: drag; }
@@ -43,9 +67,10 @@ body { overflow: hidden; }
   margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-3);
 }
 .sidebar-nav__item.is-active, .sidebar-group.is-active {
-  background: var(--bg-elevated); box-shadow: var(--shadow-sm); border-color: var(--border);
+  background: linear-gradient(100deg, var(--accent-soft), transparent 135%); border-color: color-mix(in srgb, var(--accent) 18%, transparent);
   font-weight: 650; color: var(--accent-text);
 }
+.sidebar-nav__item.is-active .sidebar-nav__count { color: var(--accent-text); }
 .sidebar-nav__item.is-context { color: var(--accent-text); }
 .sidebar__section-label {
   margin: 21px 10px 7px; padding: 19px 0 3px; border-top: 1px solid var(--border); color: var(--text-3);
@@ -53,7 +78,7 @@ body { overflow: hidden; }
 }
 .sidebar__section-meta { font-weight: 450; }
 .sidebar-group { font-size: 13px; height: 35px; padding-left: 16px; gap: 15px; }
-.sidebar-group__dot { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.sidebar-group__dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .sidebar-group__name, .sidebar-update__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-groups__empty { font-size: 12px; margin: 8px 10px; color: var(--text-3); }
 .sidebar__footer { flex: none; margin: 14px 12px 12px; border-top: 1px solid var(--border); padding-top: 10px; }
@@ -80,7 +105,13 @@ body { overflow: hidden; }
 .quick:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .quick input { min-width: 0; flex: 1; border: 0; padding: 0; background: none; outline: none; color: var(--text); font-size: 12.5px; }
 .quick input::placeholder { color: var(--text-3); }
-.quick kbd { font: 500 11px/1.5 var(--font-sans); color: var(--text-3); }
+.quick-trigger {
+  display: inline-flex; align-items: center; gap: 9px; padding: 6px 8px; margin-left: -8px;
+  background: transparent; border: 0; border-radius: 8px; color: var(--text-2);
+  font-size: 12.5px; -webkit-app-region: no-drag;
+}
+.quick-trigger kbd { border: 1px solid var(--border); background: var(--surface); padding: 2px 5px; border-radius: 5px; font: 550 11px/1.2 var(--font-sans); color: var(--text-3); }
+.quick-trigger:hover { background: var(--hover); color: var(--text); }
 .quick button { padding: 3px; background: none; border: none; }
 .quick__results {
   position: absolute; top: 40px; left: -1px; width: max(100%,360px); padding: 6px;

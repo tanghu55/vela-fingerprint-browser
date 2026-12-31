@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import { BrandMark } from './components/BrandMark';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Sidebar } from './components/Sidebar';
@@ -64,18 +64,7 @@ function AppShell() {
       <div className="app-main">
         <Topbar />
         <main className="app-content" id="main-content" ref={contentRef}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={page}
-              className="app-page"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3, transition: { duration: 0.055, ease: 'easeIn' } }}
-              transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {pageContent}
-            </motion.div>
-          </AnimatePresence>
+          <div key={page} className="app-page">{pageContent}</div>
         </main>
       </div>
 

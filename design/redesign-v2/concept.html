@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Vela Atlas · UI Redesign Concept</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('./assets/SpaceGrotesk-Variable.woff2') format('woff2');font-weight:400 700;font-display:swap;}
+:root{
+  --ink-0:#05080d; --ink-1:#080d15; --ink-2:#0c131d; --ink-3:#111a26; --ink-4:#172231;
+  --line:rgba(156,184,220,.10); --line-strong:rgba(170,196,230,.18);
+  --text:#f1f5f1; --text-2:#a9b6c7; --text-3:#6d7e93; --text-4:#4e5d70;
+  --lime:#c8f76b; --lime-strong:#dcff98; --lime-ink:#0a1303; --lime-soft:rgba(200,247,107,.09);
+  --teal:#4de2cf; --teal-soft:rgba(77,226,207,.09);
+  --violet:#9d8cff; --violet-soft:rgba(157,140,255,.10);
+  --amber:#ffb86b; --rose:#ff8fa3; --sky:#6fc7ff;
+  --font-display:'Space Grotesk','Avenir Next','PingFang SC',sans-serif;
+  --font-ui:'Avenir Next','PingFang SC','Helvetica Neue',sans-serif;
+  --font-mono:'SF Mono','JetBrains Mono',ui-monospace,monospace;
+  --shadow-card:0 30px 70px -48px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.035);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#03060a;overflow:hidden}
+body{font-family:var(--font-ui);font-size:13px;line-height:1.5;color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.screen{width:1440px;height:900px;position:relative;overflow:hidden;background:var(--ink-0);display:none}
+.screen.active{display:block}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.num{font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.eyebrow{font-family:var(--font-display);font-size:9.5px;font-weight:600;letter-spacing:.19em;text-transform:uppercase;color:var(--text-3)}
+.kicker{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:10px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--text-3)}
+.kicker b{color:var(--teal);font-weight:600}
+.kicker .sep{color:var(--text-4)}
+.kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px rgba(200,247,107,.8)}
+
+/* ------------------------------ window deck ------------------------------ */
+.deck{height:60px;display:flex;align-items:center;padding:0 22px 0 88px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#090f17 0%,#070b12 100%);position:relative;z-index:30}
+.traffic{position:absolute;left:20px;top:24px;display:flex;gap:8px}
+.traffic i{width:11px;height:11px;border-radius:50%;display:block}
+.traffic i:nth-child(1){background:#ff5f57}.traffic i:nth-child(2){background:#febc2e}.traffic i:nth-child(3){background:#28c840}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.brand-mark{width:27px;height:27px;border-radius:8px;background:linear-gradient(140deg,#d8ff82 0%,#5ce8d0 52%,#8b7cff 100%);display:grid;place-items:center;box-shadow:0 0 22px -6px rgba(200,247,107,.4), inset 0 1px 0 rgba(255,255,255,.45)}
+.brand-mark svg{width:18px;height:18px}
+.brand-word{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:.16em;color:#f4f7f2}
+.brand-sub{font-family:var(--font-display);font-size:8px;font-weight:600;letter-spacing:.16em;color:var(--text-3);border:1px solid var(--line-strong);border-radius:5px;padding:2px 5px;margin-left:2px}
+.nav{display:flex;align-items:center;gap:2px;margin-left:34px}
+.nav a{height:34px;padding:0 13px;border-radius:9px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--text-2);letter-spacing:.01em;white-space:nowrap}
+.nav a .nd{width:4px;height:4px;border-radius:50%;background:transparent}
+.nav a.active{color:#f4f7f2;background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.055), 0 1px 0 rgba(0,0,0,.4)}
+.nav a.active .nd{background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.75)}
+.deck__cmd{margin-left:28px;width:292px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.022);display:flex;align-items:center;gap:8px;padding:0 9px 0 11px;color:var(--text-3);font-size:12px;white-space:nowrap}
+.deck__cmd .ico{width:14px;height:14px;color:var(--text-3)}
+.deck__cmd kbd{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text-3);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.025)}
+.deck__right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.session-pill{height:34px;border-radius:999px;padding:0 13px 0 11px;display:flex;align-items:center;gap:8px;border:1px solid rgba(200,247,107,.25);background:rgba(200,247,107,.065);color:#e1ffae;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(200,247,107,.45);position:relative}
+.pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(200,247,107,.35)}
+.icon-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--text-2);border:1px solid transparent}
+.icon-btn.bordered{border-color:var(--line);background:rgba(255,255,255,.02)}
+.icon-btn .ico{width:16px;height:16px}
+.bell-wrap{position:relative}
+.bell-wrap::after{content:'';position:absolute;right:8px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--lime);border:1.5px solid #080d15}
+
+/* ------------------------------- primitives ------------------------------- */
+.btn{height:36px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:600;white-space:nowrap;letter-spacing:.005em}
+.btn .ico{width:14px;height:14px}
+.btn-primary{background:linear-gradient(180deg,#d5ff83 0%,#c1f25e 100%);color:#0a1303;box-shadow:0 10px 26px -14px rgba(200,247,107,.55), inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-secondary{background:rgba(255,255,255,.035);color:var(--text);border:1px solid var(--line-strong)}
+.btn-ghost{color:var(--text-2);border:1px solid transparent}
+.btn-sm{height:30px;padding:0 10px;border-radius:8px;font-size:11.5px;gap:5px}
+.btn-sm .ico{width:12px;height:12px}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:8px;color:var(--text-2);border:1px solid transparent;display:grid;place-items:center}
+.btn-icon .ico{width:14px;height:14px}
+.btn-icon.line{border-color:var(--line);background:rgba(255,255,255,.018)}
+.panel{position:relative;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(16,24,37,.93) 0%,rgba(9,14,22,.96) 100%);box-shadow:var(--shadow-card);overflow:hidden}
+.panel::before{content:'';position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.11),transparent);pointer-events:none}
+.panel-head{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:2}
+.panel-title{display:flex;align-items:baseline;gap:9px}
+.panel-title h3{font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--text)}
+.panel-title .eyebrow{font-size:8.5px;letter-spacing:.17em;color:var(--text-4)}
+.text-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2);font-weight:500}
+.text-link .ico{width:12px;height:12px;color:var(--text-3)}
+.chip{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--text-2);border:1px solid var(--line);background:rgba(255,255,255,.025);white-space:nowrap}
+.chip-lime{color:#dcff9c;border-color:rgba(200,247,107,.22);background:rgba(200,247,107,.07)}
+.chip-teal{color:#a8f4e9;border-color:rgba(77,226,207,.22);background:rgba(77,226,207,.07)}
+.chip .cd{width:4px;height:4px;border-radius:50%;background:currentColor}
+
+/* --------------------------------- sigils --------------------------------- */
+.sigil{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px -8px rgba(0,0,0,.7)}
+.sigil svg{width:72%;height:72%;display:block}
+.sigil::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 42%);pointer-events:none}
+.sigil.lime{background:linear-gradient(140deg,#e0ff9b 0%,#69e6cb 52%,#45a4ff 100%);color:#07140b}
+.sigil.iris{background:linear-gradient(140deg,#d6c9ff 0%,#9d8cff 48%,#5663ff 100%);color:#0c0a2a}
+.sigil.coral{background:linear-gradient(140deg,#ffd39a 0%,#ff9372 48%,#f65f8e 100%);color:#2b0d13}
+.sigil.sky{background:linear-gradient(140deg,#b1efff 0%,#58b6ff 50%,#6172ff 100%);color:#06142c}
+.sigil.mint{background:linear-gradient(140deg,#d2ffe9 0%,#6ee6c0 50%,#2cb0a5 100%);color:#05211a}
+.sigil.amber{background:linear-gradient(140deg,#ffe8ad 0%,#ffc05a 48%,#ff7d43 100%);color:#2c1606}
+.sigil.sm{width:32px;height:32px;border-radius:10px}
+.sigil.lg{width:54px;height:54px;border-radius:16px}
+.sigil.xl{width:72px;height:72px;border-radius:20px}
+
+/* -------------------------------- dashboard ------------------------------- */
+.page{height:calc(100% - 60px);padding:24px 32px 26px;display:flex;flex-direction:column;gap:16px;position:relative}
+.page::before{content:'';position:absolute;inset:0;background:radial-gradient(720px 280px at 78% -8%,rgba(77,226,207,.075),transparent 70%),radial-gradient(560px 300px at 4% 104%,rgba(157,140,255,.06),transparent 70%);pointer-events:none}
+.page>*{position:relative;z-index:1}
+.page-head{height:48px;display:flex;align-items:flex-end;justify-content:space-between;flex:none}
+.page-head h1{font-size:29px;font-weight:650;letter-spacing:-.035em;line-height:1.1;margin-top:5px;color:#f5f8f3}
+.page-head .lede{font-size:12px;color:var(--text-3);margin-top:4px}
+.head-actions{display:flex;align-items:center;gap:8px;padding-bottom:2px}
+.telemetry{height:72px;display:grid;grid-template-columns:repeat(4,1fr);flex:none;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,23,35,.86),rgba(8,13,21,.9));box-shadow:var(--shadow-card);overflow:hidden}
+.metric{display:flex;flex-direction:column;justify-content:center;padding:0 19px;position:relative;min-width:0}
+.metric+.metric::before{content:'';position:absolute;left:0;top:17px;bottom:17px;width:1px;background:var(--line)}
+.metric__label{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-3);font-weight:500;letter-spacing:.02em}
+.metric__label .ico{width:12px;height:12px;color:var(--text-3)}
+.metric__row{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.metric__value{font-family:var(--font-display);font-size:25px;font-weight:500;letter-spacing:-.035em;line-height:1.15;color:#f3f7f2}
+.metric__value.lime{color:var(--lime)}
+.metric__unit{font-size:10.5px;color:var(--text-3)}
+.metric__hint{margin-left:auto;font-size:10.5px;color:var(--text-3);text-align:right;max-width:120px;line-height:1.35}
+.grid-main,.grid-bottom{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:16px;min-height:0}
+.grid-main{height:352px;flex:none}
+.grid-bottom{flex:1}
+.atlas .panel-head{height:48px;padding:0 18px 0 20px}
+.atlas-body{position:relative;height:calc(100% - 48px);overflow:hidden;background:radial-gradient(620px 260px at 63% 52%,rgba(77,226,207,.075),transparent 72%)}
+.atlas-body::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(160,190,225,.16) 0.7px,transparent 0.8px);background-size:22px 22px;opacity:.28;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 86%,transparent)}
+.atlas-svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);z-index:3}
+.node .sigil{width:34px;height:34px;border-radius:10px;box-shadow:0 0 0 3px #0a111a, 0 0 0 4px rgba(170,196,230,.14), 0 10px 22px -10px #000}
+.node.selected .sigil{box-shadow:0 0 0 3px #0a111a, 0 0 0 4px rgba(200,247,107,.7), 0 0 28px -2px rgba(200,247,107,.38)}
+.node.selected::before{content:'';position:absolute;inset:-13px;border-radius:50%;border:1px solid rgba(200,247,107,.28);z-index:-1}
+.node.selected::after{content:'';position:absolute;inset:-22px;border-radius:50%;border:1px dashed rgba(200,247,107,.16);z-index:-1}
+.node__label{position:absolute;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;color:var(--text-2);background:rgba(8,13,21,.78);border:1px solid rgba(156,184,220,.09);border-radius:6px;padding:2px 7px;line-height:1.5}
+.node__label i{width:4px;height:4px;border-radius:50%;background:var(--text-3);display:block}
+.node.selected .node__label{color:#e9ffc4;border-color:rgba(200,247,107,.25);background:rgba(15,24,15,.88)}
+.node.selected .node__label i{background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.8)}
+.node.right .node__label{left:auto;right:50%;transform:translateX(50%)}
+.node.up .node__label{top:auto;bottom:42px}
+.atlas-focus{position:absolute;left:18px;bottom:15px;height:44px;display:flex;align-items:center;gap:9px;padding:0 8px 0 7px;border-radius:11px;background:rgba(7,12,19,.82);border:1px solid var(--line);backdrop-filter:blur(8px);z-index:5}
+.atlas-focus .sigil{width:28px;height:28px;border-radius:8px}
+.atlas-focus strong{display:block;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--text)}
+.atlas-focus small{display:block;font-size:10px;color:var(--text-3);line-height:1.35}
+.atlas-focus .go{margin-left:7px;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);font-size:10.5px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:4px}
+.atlas-legend{display:flex;align-items:center;gap:13px;font-size:10.5px;color:var(--text-3);margin-right:14px}
+.atlas-legend span{display:flex;align-items:center;gap:5px}
+.atlas-legend i{width:5px;height:5px;border-radius:50%;display:block}
+.atlas-legend .on{background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.7)}
+.atlas-legend .off{background:var(--text-4)}
+.side-stack{display:flex;flex-direction:column;gap:16px;min-height:0}
+.live{height:206px;flex:none}
+.live .panel-head,.signal .panel-head{height:44px}
+.live__count{font-family:var(--font-display);font-size:11px;color:var(--lime);border:1px solid rgba(200,247,107,.22);background:rgba(200,247,107,.06);border-radius:6px;padding:1px 6px;margin-left:2px}
+.live-row{display:flex;align-items:center;gap:10px;padding:0 16px;height:56px;position:relative}
+.live-row+.live-row{border-top:1px solid rgba(156,184,220,.07)}
+.live-row .info{flex:1;min-width:0}
+.live-row strong{display:block;font-size:12px;font-weight:600;color:var(--text);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-row small{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-3);line-height:1.4}
+.live-row small i{width:4px;height:4px;border-radius:50%;background:var(--lime);display:block}
+.live-foot{height:38px;border-top:1px solid rgba(156,184,220,.07);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:10.5px;color:var(--text-3)}
+.signal{flex:1;min-height:0}
+.signal-body{display:flex;align-items:center;gap:18px;padding:2px 18px 0;height:calc(100% - 44px)}
+.ring{width:82px;height:82px;position:relative;flex:none;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring strong{font-family:var(--font-display);font-size:22px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.ring small{display:block;text-align:center;font-size:9.5px;color:var(--text-3);margin-top:3px;line-height:1}
+.ring-copy{text-align:center;position:relative;z-index:1}
+.bars{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.bar-row{display:grid;grid-template-columns:78px minmax(0,1fr) 32px;align-items:center;gap:8px;font-size:10.5px;color:var(--text-2)}
+.bar-row em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-3)}
+.bar{height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--lime)}
+.bar i.violet{background:var(--violet)}.bar i.teal{background:var(--teal)}.bar i.amber{background:var(--amber)}
+.bar-row b{font-family:var(--font-display);font-size:10px;font-weight:500;text-align:right;color:var(--text-2)}
+.recent .panel-head,.feed .panel-head{height:44px}
+.identity-row{display:flex;align-items:center;gap:11px;height:50px;padding:0 16px 0 18px;border-top:1px solid rgba(156,184,220,.065)}
+.identity-row .info{flex:1;min-width:0}
+.identity-row strong{display:block;font-size:12.5px;font-weight:600;color:var(--text);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity-row small{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-3);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity-row small i{width:3px;height:3px;border-radius:50%;background:var(--text-4);flex:none}
+.identity-row .when{font-size:10px;color:var(--text-3);white-space:nowrap;margin-right:2px}
+.identity-row .row-actions{display:flex;align-items:center;gap:3px;flex:none}
+.feed-row{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px 0 18px;border-top:1px solid rgba(156,184,220,.065)}
+.feed-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.feed-ico .ico{width:12px;height:12px}
+.feed-ico.lime{background:rgba(200,247,107,.07);color:var(--lime);border-color:rgba(200,247,107,.16)}
+.feed-ico.teal{background:rgba(77,226,207,.07);color:var(--teal);border-color:rgba(77,226,207,.16)}
+.feed-ico.violet{background:rgba(157,140,255,.08);color:var(--violet);border-color:rgba(157,140,255,.17)}
+.feed-ico.amber{background:rgba(255,184,107,.07);color:var(--amber);border-color:rgba(255,184,107,.16)}
+.feed-row .text{flex:1;min-width:0;font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-row time{font-size:10px;color:var(--text-3);flex:none}
+
+/* ------------------------------- environments ------------------------------ */
+.workspace{height:calc(100% - 60px);display:grid;grid-template-columns:392px minmax(0,1fr);position:relative}
+.index-pane{border-right:1px solid var(--line);background:linear-gradient(180deg,#080d15 0%,#060a10 100%);display:flex;flex-direction:column;padding:22px 14px 18px 20px;min-height:0;position:relative;z-index:2}
+.index-head{display:flex;align-items:center;justify-content:space-between;padding-right:4px;margin-bottom:16px}
+.index-title{display:flex;align-items:baseline;gap:8px}
+.index-title h1{font-size:22px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.index-title .count{font-family:var(--font-display);font-size:10px;color:var(--text-3);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.025)}
+.index-actions{display:flex;align-items:center;gap:5px}
+.search{height:36px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.024);display:flex;align-items:center;gap:8px;padding:0 11px;color:var(--text-3);font-size:11.5px;margin-right:4px}
+.search .ico{width:14px;height:14px}
+.search kbd{margin-left:auto;font-family:var(--font-mono);font-size:9.5px;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--text-3)}
+.chips{display:flex;gap:5px;margin-top:10px;margin-bottom:14px;padding-right:4px;overflow:hidden}
+.filter-chip{height:25px;padding:0 9px;border-radius:7px;border:1px solid transparent;font-size:10.5px;color:var(--text-3);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.filter-chip.active{color:#eaffc2;background:rgba(200,247,107,.08);border-color:rgba(200,247,107,.2)}
+.filter-chip b{font-family:var(--font-display);font-weight:500;font-size:9.5px;opacity:.72}
+.index-label{display:flex;justify-content:space-between;padding:0 9px 7px;font-size:9px;font-family:var(--font-display);letter-spacing:.17em;text-transform:uppercase;color:var(--text-4)}
+.index-list{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:2px;margin:0 -2px;padding:0 2px}
+.env-row{height:62px;border-radius:11px;display:flex;align-items:center;gap:10px;padding:0 10px;position:relative;border:1px solid transparent;flex:none}
+.env-row.active{background:linear-gradient(90deg,rgba(200,247,107,.075),rgba(255,255,255,.024) 72%,transparent);border-color:rgba(200,247,107,.13)}
+.env-row.active::before{content:'';position:absolute;left:-2px;top:17px;bottom:17px;width:2px;border-radius:2px;background:var(--lime);box-shadow:0 0 12px rgba(200,247,107,.55)}
+.env-row .sigil{width:36px;height:36px;border-radius:11px}
+.env-row .text{flex:1;min-width:0}
+.env-row strong{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);line-height:1.4}
+.env-row small{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.env-row small i{width:3px;height:3px;border-radius:50%;background:var(--text-4);flex:none}
+.env-row .meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.env-row .meta time{font-size:9px;color:var(--text-3)}
+.env-row .run-dot{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#d9ff9a}
+.env-row .run-dot i{width:4px;height:4px;border-radius:50%;background:var(--lime);box-shadow:0 0 7px rgba(200,247,107,.7)}
+.env-row .idle-dot{width:4px;height:4px;border-radius:50%;background:var(--text-4)}
+.index-foot{display:flex;gap:8px;padding:12px 4px 0;margin-top:10px;border-top:1px solid var(--line);flex:none}
+.index-foot .btn{height:38px;flex:1}
+.index-foot .btn.secondary{flex:0 0 auto;padding:0 12px}
+.passport{min-width:0;overflow:hidden;position:relative;padding:22px 32px 24px;display:flex;flex-direction:column;gap:14px;background:var(--ink-0)}
+.passport::before{content:'';position:absolute;inset:0;background:radial-gradient(560px 320px at 88% -4%,rgba(77,226,207,.075),transparent 70%),radial-gradient(420px 280px at 8% 104%,rgba(157,140,255,.055),transparent 70%);pointer-events:none}
+.passport::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(160,190,225,.13) 0.7px,transparent 0.8px);background-size:24px 24px;opacity:.22;mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 70%,transparent 100%);pointer-events:none}
+.passport>*{position:relative;z-index:1}
+.passport__crumb{display:flex;justify-content:space-between;align-items:center;height:18px;flex:none}
+.crumb{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text-3)}
+.crumb b{font-weight:500;color:var(--text-2)}
+.crumb .ico{width:11px;height:11px;color:var(--text-4)}
+.passport__head{display:flex;align-items:center;gap:14px;flex:none;min-height:64px}
+.passport__head .sigil{width:56px;height:56px;border-radius:17px}
+.passport__title{flex:1;min-width:0}
+.passport__badges{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.passport__title h1{font-size:28px;font-weight:650;letter-spacing:-.03em;line-height:1.16;color:#f5f8f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.passport__sub{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-3);margin-top:5px;white-space:nowrap;overflow:hidden}
+.passport__sub i{width:3px;height:3px;border-radius:50%;background:var(--text-4);flex:none}
+.passport__sub .mono{font-size:10.5px;color:var(--text-3)}
+.passport__actions{display:flex;align-items:center;gap:6px;flex:none}
+.passport__actions .btn{height:38px}
+.passport__actions .btn-icon{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.passport-grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:14px;height:302px;flex:none}
+.card{position:relative;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,rgba(15,23,36,.92) 0%,rgba(8,13,21,.96) 100%);box-shadow:var(--shadow-card);overflow:hidden}
+.card::before{content:'';position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);pointer-events:none}
+.card-head{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:2}
+.card-head .left{display:flex;align-items:baseline;gap:8px}
+.card-head h3{font-size:12px;font-weight:600;color:var(--text);letter-spacing:.01em}
+.card-head .eyebrow{font-size:8px;letter-spacing:.17em;color:var(--text-4)}
+.card-head .seed{font-family:var(--font-mono);font-size:9.5px;color:var(--text-3);border:1px solid var(--line);border-radius:5px;padding:2px 6px;background:rgba(255,255,255,.02)}
+.sig-body{display:flex;align-items:center;gap:4px;padding:0 16px 10px;height:calc(100% - 42px)}
+.sig-visual{flex:1;min-width:0;height:100%;position:relative;display:grid;place-items:center}
+.sig-visual svg{width:100%;height:100%;max-width:330px}
+.sig-list{width:206px;flex:none;display:flex;flex-direction:column;gap:0;margin-right:2px}
+.sig-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px;border-bottom:1px solid rgba(156,184,220,.065);font-size:10.5px}
+.sig-row:last-child{border-bottom:0}
+.sig-row .lab{display:flex;align-items:center;gap:7px;color:var(--text-2);white-space:nowrap}
+.sig-row .lab i{width:5px;height:5px;border-radius:50%;background:var(--teal);display:block;flex:none}
+.sig-row .lab i.v{background:var(--violet)}.sig-row .lab i.a{background:var(--amber)}.sig-row .lab i.l{background:var(--lime)}
+.sig-row .val{display:flex;align-items:center;gap:4px;color:#cbffb0;font-size:10px;font-weight:500;white-space:nowrap}
+.sig-row .val .ico{width:10px;height:10px;stroke-width:2.2}
+.sig-row .val.muted{color:var(--text-2)}
+.sig-foot{display:flex;align-items:center;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(156,184,220,.065);font-size:9.5px;color:var(--text-3);line-height:1.5}
+.sig-foot .dot{width:4px;height:4px;border-radius:50%;background:var(--lime);flex:none;box-shadow:0 0 8px rgba(200,247,107,.6)}
+.route-body{display:flex;align-items:center;gap:8px;padding:0 16px 12px;height:calc(100% - 42px)}
+.globe{width:142px;height:142px;flex:none;position:relative}
+.globe svg{width:100%;height:100%;overflow:visible}
+.route-info{flex:1;min-width:0}
+.route-info .label{font-family:var(--font-display);font-size:8.5px;font-weight:600;letter-spacing:.17em;color:var(--text-4);text-transform:uppercase}
+.route-info .city{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--text);margin-top:4px;white-space:nowrap}
+.route-info .time{display:flex;align-items:baseline;gap:6px;margin-top:4px;white-space:nowrap}
+.route-info .time strong{font-family:var(--font-display);font-size:23px;font-weight:500;letter-spacing:-.035em;line-height:1.1;color:#f3f7f2}
+.route-info .time small{font-family:var(--font-display);font-size:9.5px;color:var(--text-3);letter-spacing:.02em}
+.route-line{display:flex;align-items:center;gap:6px;margin-top:11px;font-size:9.5px;color:var(--text-3);white-space:nowrap}
+.route-line b{font-weight:500;color:var(--text-2)}
+.route-line .ln{height:1px;flex:1;min-width:10px;background:linear-gradient(90deg,rgba(77,226,207,.5),rgba(200,247,107,.5))}
+.route-line .ok{width:14px;height:14px;border-radius:50%;background:rgba(200,247,107,.1);color:var(--lime);display:grid;place-items:center;flex:none}
+.route-line .ok .ico{width:9px;height:9px;stroke-width:2.4}
+.route-note{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:9.5px;color:var(--text-3);line-height:1.5}
+.route-note .ico{width:11px;height:11px;color:var(--teal);flex:none}
+.meta-strip{height:80px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,rgba(14,22,34,.9),rgba(8,13,21,.94));display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 112px;box-shadow:var(--shadow-card);flex:none;overflow:hidden}
+.meta-cell{display:flex;flex-direction:column;justify-content:center;padding:0 16px;min-width:0;position:relative}
+.meta-cell+.meta-cell::before{content:'';position:absolute;left:0;top:20px;bottom:20px;width:1px;background:var(--line)}
+.meta-cell .mlabel{font-size:9.5px;color:var(--text-3);letter-spacing:.02em}
+.meta-cell .mvalue{font-size:11.5px;color:var(--text);font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta-cell .mvalue.mono{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:-.02em}
+.meta-score{display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;border-left:1px solid var(--line);background:rgba(200,247,107,.035)}
+.meta-score .ring{width:44px;height:44px}
+.meta-score .ring strong{font-size:13px}
+.meta-score .lbl{font-size:9.5px;color:var(--text-3);line-height:1.45}
+.meta-score .lbl b{display:block;font-size:10.5px;color:#dcff9f;font-weight:600}
+.passport-bottom{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:14px;flex:1;min-height:0}
+.bottom-card .card-head{height:40px}
+.act-row{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-top:1px solid rgba(156,184,220,.065)}
+.act-row .ico-wrap{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.act-row .ico-wrap .ico{width:11px;height:11px}
+.act-row .ico-wrap.lime{background:rgba(200,247,107,.07);color:var(--lime);border-color:rgba(200,247,107,.15)}
+.act-row .ico-wrap.teal{background:rgba(77,226,207,.07);color:var(--teal);border-color:rgba(77,226,207,.15)}
+.act-row .ico-wrap.violet{background:rgba(157,140,255,.08);color:var(--violet);border-color:rgba(157,140,255,.16)}
+.act-row .txt{flex:1;min-width:0;font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-row time{font-size:9.5px;color:var(--text-3);flex:none}
+.note-body{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px;height:calc(100% - 40px)}
+.note-text{font-size:11.5px;line-height:1.75;color:var(--text-2);flex:1;border-left:2px solid rgba(200,247,107,.3);padding-left:10px}
+.note-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--text-3);padding-top:10px;border-top:1px solid rgba(156,184,220,.065);white-space:nowrap}
+.note-meta .mono{font-size:9px}
+
+
+/* --------------------------------- studio --------------------------------- */
+.studio-deck .studio-label{margin-left:20px;padding-left:18px;border-left:1px solid var(--line);font-family:var(--font-display);font-size:9.5px;font-weight:600;letter-spacing:.17em;color:var(--text-3);display:flex;align-items:center;gap:7px;height:24px;white-space:nowrap}
+.studio-deck .studio-label i{width:4px;height:4px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.7);display:block}
+.mode-switch{margin-left:26px;display:flex;align-items:center;gap:2px;height:32px;padding:3px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.mode-switch span{height:26px;padding:0 11px;border-radius:7px;font-size:10.5px;color:var(--text-3);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mode-switch .on{background:rgba(255,255,255,.07);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)}
+.studio-deck .deck__right{gap:8px}
+.studio-deck .deck__right .btn{height:34px;font-size:11.5px}
+.studio-body{height:calc(100% - 60px);display:grid;grid-template-columns:208px minmax(0,1fr) 344px;background:#060a11}
+.chapters{border-right:1px solid var(--line);background:linear-gradient(180deg,#080d15,#060a10);padding:26px 14px 20px 18px;display:flex;flex-direction:column;min-height:0}
+.chapter-label{font-family:var(--font-display);font-size:8.5px;font-weight:600;letter-spacing:.18em;color:var(--text-4);padding:0 9px 13px;text-transform:uppercase}
+.chapter{display:flex;align-items:center;gap:9px;min-height:46px;border-radius:10px;padding:7px 10px;position:relative;color:var(--text-3);margin-bottom:2px}
+.chapter .no{font-family:var(--font-display);font-size:9px;font-weight:500;color:var(--text-4);width:17px;flex:none;letter-spacing:.02em}
+.chapter div{flex:1;min-width:0}
+.chapter strong{display:block;font-size:11.5px;font-weight:500;line-height:1.35;white-space:nowrap}
+.chapter .hint{display:block;font-size:9px;line-height:1.45;color:var(--text-4);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapter .ico{width:12px;height:12px;color:var(--lime);flex:none;stroke-width:2.2}
+.chapter.active{background:linear-gradient(90deg,rgba(200,247,107,.09),rgba(255,255,255,.018) 78%,transparent);color:#efffe0;box-shadow:inset 0 0 0 1px rgba(200,247,107,.13)}
+.chapter.active::before{content:'';position:absolute;left:-2px;top:13px;bottom:13px;width:2px;border-radius:2px;background:var(--lime);box-shadow:0 0 12px rgba(200,247,107,.55)}
+.chapter.active .no{color:var(--lime)}
+.chapter.active .hint{color:var(--text-3)}
+.chapter .here{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px rgba(200,247,107,.7);flex:none;margin-left:auto}
+.chapter.done .no{color:var(--text-3)}
+.chapter-seed{margin-top:auto;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.022);padding:11px 11px 10px}
+.chapter-seed .cl{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-display);font-size:8px;letter-spacing:.16em;color:var(--text-4);text-transform:uppercase}
+.chapter-seed .cv{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:5px;letter-spacing:.02em}
+.chapter-seed .cr{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--text-3);margin-top:9px}
+.chapter-seed .cr .ico{width:11px;height:11px;color:var(--teal)}
+.form-pane{padding:27px 40px 22px;position:relative;overflow:hidden;background:radial-gradient(540px 280px at 22% 0%,rgba(77,226,207,.055),transparent 72%),#060a11}
+.form-pane::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(160,190,225,.11) 0.7px,transparent 0.8px);background-size:24px 24px;opacity:.17;mask-image:linear-gradient(180deg,#000,transparent 72%);pointer-events:none}
+.form-inner{max-width:700px;position:relative;z-index:1}
+.form-inner h1{font-size:27px;font-weight:650;letter-spacing:-.03em;line-height:1.16;margin-top:7px;color:#f5f8f3}
+.form-sub{font-size:11.5px;line-height:1.7;color:var(--text-3);margin-top:7px;max-width:560px}
+.form-section{margin-top:23px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.sec-title{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--text);letter-spacing:.01em}
+.sec-title .sn{font-family:var(--font-mono);font-size:8.5px;color:var(--text-4);font-weight:400;letter-spacing:.03em}
+.sec-hint{font-size:9.5px;color:var(--text-3)}
+.proxy-box{border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,rgba(15,23,36,.9),rgba(9,14,22,.95));padding:12px 14px 11px;box-shadow:var(--shadow-card)}
+.proxy-main{display:flex;align-items:center;gap:10px}
+.proto{height:22px;padding:0 7px;border-radius:6px;background:rgba(77,226,207,.09);border:1px solid rgba(77,226,207,.2);color:#a8f4e9;font-family:var(--font-display);font-size:8.5px;font-weight:600;letter-spacing:.07em;display:flex;align-items:center;flex:none}
+.proxy-main strong{display:block;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--text)}
+.proxy-main small{display:block;font-size:9.5px;color:var(--text-3);line-height:1.4;margin-top:1px}
+.proxy-main .spacer{flex:1}
+.proxy-status{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:#d9ff9a;white-space:nowrap}
+.proxy-status i{width:4px;height:4px;border-radius:50%;background:var(--lime);box-shadow:0 0 7px rgba(200,247,107,.7)}
+.route-flow{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(156,184,220,.07)}
+.route-step{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--text-2);white-space:nowrap}
+.route-step .nd{width:5px;height:5px;border-radius:50%;background:var(--text-4);flex:none}
+.route-step.done .nd{background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.55)}
+.route-step small{font-size:9px;color:var(--text-3)}
+.route-flow .line{flex:1;height:1px;min-width:14px;background:linear-gradient(90deg,rgba(77,226,207,.42),rgba(200,247,107,.36))}
+.align-strip{display:flex;align-items:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:9px;border:1px solid rgba(200,247,107,.16);background:rgba(200,247,107,.05);font-size:9.5px;color:#dcffad;line-height:1.45}
+.align-strip .ico{width:11px;height:11px;flex:none;stroke-width:2.2}
+.align-strip b{font-weight:600}
+.align-strip span{color:var(--text-2)}
+.align-strip .mono{margin-left:auto;color:var(--text-3);font-size:8.5px;white-space:nowrap}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.022);padding:8px 12px 9px;height:57px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.field label{font-size:9px;color:var(--text-3);line-height:1.4;display:block}
+.field .value{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:500;color:var(--text);margin-top:2px;white-space:nowrap}
+.field .value .ico{width:12px;height:12px;color:var(--text-3)}
+.field .value .mono{font-size:10px;letter-spacing:-.01em}
+.privacy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-row{height:54px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.022);display:flex;align-items:center;gap:9px;padding:0 11px}
+.toggle-row .ic{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text-2)}
+.toggle-row .ic .ico{width:12px;height:12px}
+.toggle-row .tx{flex:1;min-width:0}
+.toggle-row strong{display:block;font-size:10.5px;font-weight:600;line-height:1.4;color:var(--text)}
+.toggle-row small{display:block;font-size:9px;color:var(--text-3);line-height:1.4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.switch{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.08);position:relative;flex:none;border:1px solid var(--line)}
+.switch::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#8b99ab}
+.switch.on{background:rgba(200,247,107,.2);border-color:rgba(200,247,107,.3)}
+.switch.on::after{left:16px;background:var(--lime);box-shadow:0 0 10px rgba(200,247,107,.45)}
+.form-foot{display:flex;align-items:center;gap:7px;margin-top:24px;padding-top:13px;border-top:1px solid var(--line);font-size:9.5px;color:var(--text-3);line-height:1.5}
+.form-foot .ico{width:11px;height:11px;color:var(--text-3);flex:none}
+.preview-rail{border-left:1px solid var(--line);background:linear-gradient(180deg,#080d15,#060a10);padding:23px 22px 20px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.preview-rail::before{content:'';position:absolute;inset:0;background:radial-gradient(380px 260px at 72% 10%,rgba(77,226,207,.08),transparent 70%);pointer-events:none}
+.preview-head{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;height:18px}
+.preview-head .eyebrow{font-size:8.5px;letter-spacing:.18em;color:var(--text-3)}
+.preview-head .live{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--text-3)}
+.preview-card{position:relative;border-radius:17px;padding:17px 16px 14px;background:linear-gradient(180deg,rgba(20,30,45,.96),rgba(9,15,24,.98));box-shadow:0 30px 70px -42px #000;overflow:hidden;z-index:1}
+.preview-card::before{content:'';position:absolute;inset:0;border-radius:17px;padding:1px;background:linear-gradient(140deg,rgba(200,247,107,.55),rgba(77,226,207,.15) 35%,rgba(157,140,255,.28) 70%,rgba(255,255,255,.05));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.preview-card::after{content:'';position:absolute;right:-40px;top:-66px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(77,226,207,.16),transparent 68%);pointer-events:none}
+.pc-top{display:flex;align-items:flex-start;gap:11px;position:relative;z-index:1}
+.pc-top .sigil{width:48px;height:48px;border-radius:14px}
+.pc-name{flex:1;min-width:0}
+.pc-name h3{font-size:14px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-name small{display:block;font-size:9.5px;color:var(--text-3);margin-top:2px}
+.pc-badges{display:flex;gap:5px;margin-top:8px}
+.pc-badges .chip{height:20px;font-size:9.5px;padding:0 7px}
+.pc-score{display:flex;align-items:center;gap:13px;padding:13px 0 11px;margin-top:12px;border-top:1px solid rgba(156,184,220,.08);position:relative;z-index:1}
+.pc-score .ring{width:62px;height:62px}
+.pc-score .ring strong{font-size:18px}
+.pc-score .ring small{font-size:8px}
+.pc-score-copy strong{display:block;font-size:11px;font-weight:600;color:#e9ffc9;line-height:1.45}
+.pc-score-copy small{display:block;font-size:9px;color:var(--text-3);line-height:1.5;margin-top:1px}
+.checks{display:flex;flex-direction:column;position:relative;z-index:1}
+.check-row{display:flex;align-items:center;gap:7px;height:28px;font-size:10px;color:var(--text-2);border-top:1px solid rgba(156,184,220,.055)}
+.check-row .ck{width:14px;height:14px;border-radius:50%;background:rgba(200,247,107,.09);color:var(--lime);display:grid;place-items:center;flex:none}
+.check-row .ck .ico{width:8px;height:8px;stroke-width:2.5}
+.check-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check-row em{font-style:normal;font-size:8.5px;color:var(--text-3);white-space:nowrap}
+.preview-foot{margin-top:auto;border:1px dashed rgba(156,184,220,.15);border-radius:11px;padding:10px 11px;font-size:9px;line-height:1.65;color:var(--text-3);position:relative;z-index:1}
+.preview-foot b{display:block;color:var(--text-2);font-weight:600;margin-bottom:2px;font-size:9.5px}
+.preview-foot .mono{color:var(--text-2)}
+
+
+.change-card{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.022);padding:11px 13px 6px;position:relative;z-index:1}
+.change-head{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--text-3);margin-bottom:4px;letter-spacing:.02em}
+.change-head .mono{font-size:8.5px;color:var(--text-4)}
+.change-row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:28px;border-top:1px solid rgba(156,184,220,.055);font-size:9.5px;color:var(--text-3);white-space:nowrap}
+.change-row .diff{font-family:var(--font-mono);font-size:8.5px;color:var(--text-3)}
+.change-row .diff s{color:#7f90a4;text-decoration-color:rgba(255,255,255,.22)}
+.change-row .diff b{color:#d9ff9f;font-weight:500}
+
+
+/* --------------------------------- browser -------------------------------- */
+.btabs{height:42px;background:#080d15;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;padding:0 14px 0 86px;position:relative;z-index:5}
+.btabs .traffic{top:16px}
+.btab{height:34px;width:218px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.045);border:1px solid var(--line);border-bottom:0;display:flex;align-items:center;gap:8px;padding:0 10px;margin-bottom:-1px;font-size:11.5px;color:var(--text);position:relative}
+.btab::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#080d15}
+.btab .sigil{width:18px;height:18px;border-radius:5px;box-shadow:none}
+.btab .sigil svg{width:78%;height:78%}
+.btab .x{margin-left:auto;color:var(--text-3);font-family:var(--font-mono);font-size:11px;line-height:1}
+.bplus{width:28px;height:30px;display:grid;place-items:center;color:var(--text-3);margin-left:5px;margin-bottom:3px}
+.bplus .ico{width:14px;height:14px}
+.btabs .env-switch{margin-left:auto;margin-bottom:7px;height:28px;display:flex;align-items:center;gap:7px;padding:0 9px 0 6px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.025);font-size:10px;color:var(--text-2);white-space:nowrap}
+.btabs .env-switch .sigil{width:19px;height:19px;border-radius:6px;box-shadow:none}
+.btabs .env-switch .ico{width:11px;height:11px;color:var(--text-3)}
+.btoolbar{height:48px;display:flex;align-items:center;gap:5px;padding:0 14px 0 82px;background:#080d15;border-bottom:1px solid var(--line);position:relative;z-index:4}
+.btoolbar .nav-btn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
+.btoolbar .nav-btn .ico{width:15px;height:15px}
+.btoolbar .nav-btn.dim{color:var(--text-4)}
+.address{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.028);display:flex;align-items:center;gap:8px;padding:0 10px;margin-left:6px;font-size:11.5px;color:var(--text-2)}
+.address .shield{display:flex;align-items:center;gap:5px;font-size:9px;color:#d9ff9a;padding-right:8px;border-right:1px solid var(--line);white-space:nowrap;font-weight:500}
+.address .shield .ico{width:11px;height:11px}
+.address .ph{color:var(--text-3);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.address .kbd{font-family:var(--font-mono);font-size:8.5px;color:var(--text-3);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.btoolbar .env-accent{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#c8f76b,rgba(77,226,207,.5) 28%,rgba(77,226,207,0) 68%)}
+.launchpad{height:calc(100% - 90px);position:relative;overflow:hidden;background:radial-gradient(720px 420px at 18% 8%,rgba(77,226,207,.09),transparent 70%),radial-gradient(680px 440px at 88% 94%,rgba(157,140,255,.10),transparent 70%),#05090f}
+.lp-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lp-top{position:absolute;left:36px;top:25px;display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:9px;font-weight:600;letter-spacing:.15em;color:var(--text-3);text-transform:uppercase;z-index:2}
+.lp-top .sigil{width:22px;height:22px;border-radius:7px;box-shadow:none}
+.lp-top b{color:var(--text-2);font-weight:500;letter-spacing:.02em;font-family:var(--font-ui);font-size:10.5px;margin-left:2px}
+.lp-date{position:absolute;right:38px;top:28px;font-family:var(--font-mono);font-size:9.5px;color:var(--text-3);letter-spacing:.04em;z-index:2}
+.lp-main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:106px}
+.lp-kicker{display:flex;align-items:center;gap:7px;font-family:var(--font-display);font-size:9px;font-weight:600;letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.lp-kicker i{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px rgba(200,247,107,.7)}
+.lp-main h1{font-size:42px;font-weight:650;letter-spacing:-.04em;line-height:1.15;color:#f5f8f3;margin-top:9px}
+.lp-main h1 em{font-style:normal;color:var(--lime)}
+.lp-sub{font-size:11.5px;color:var(--text-3);margin-top:8px;letter-spacing:.01em}
+.lp-search{margin-top:26px;width:648px;height:52px;border-radius:15px;border:1px solid rgba(200,247,107,.25);background:rgba(11,18,28,.84);box-shadow:0 24px 60px -30px rgba(0,0,0,.9),0 0 0 4px rgba(200,247,107,.03);display:flex;align-items:center;gap:10px;padding:0 12px 0 16px}
+.lp-search>.ico{width:17px;height:17px;color:var(--lime)}
+.lp-search .ph{flex:1;font-size:12.5px;color:var(--text-3)}
+.lp-search .engine{height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-2);white-space:nowrap}
+.lp-search .engine .gdot{width:15px;height:15px;border-radius:50%;background:rgba(111,199,255,.15);color:#a8dcff;display:grid;place-items:center;font-family:var(--font-display);font-size:9px;font-weight:600}
+.lp-search .engine .ico{width:10px;height:10px;color:var(--text-3)}
+.lp-search .go{width:30px;height:30px;border-radius:8px;background:rgba(200,247,107,.12);color:var(--lime);display:grid;place-items:center}
+.lp-search .go .ico{width:13px;height:13px}
+.lp-hint{font-size:9.5px;color:var(--text-4);margin-top:10px}
+.favs{display:grid;grid-template-columns:repeat(4,150px);gap:10px;margin-top:31px}
+.fav{height:62px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,rgba(16,25,38,.8),rgba(9,14,22,.84));display:flex;align-items:center;gap:10px;padding:0 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.fav .fi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-family:var(--font-display);font-size:12px;font-weight:700;color:#07110a;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.fav .fi.g{background:linear-gradient(140deg,#e0ff9b,#6fe6cc)}
+.fav .fi.b{background:linear-gradient(140deg,#b7f2ff,#5bb5ff)}
+.fav .fi.c{background:linear-gradient(140deg,#ffd1e0,#ff87b7)}
+.fav .fi.d{background:linear-gradient(140deg,#ffe6ad,#ffb55a)}
+.fav .fi.e{background:linear-gradient(140deg,#d6c9ff,#9d8cff)}
+.fav strong{display:block;font-size:10.5px;font-weight:600;line-height:1.4;color:var(--text)}
+.fav small{display:block;font-size:8.5px;color:var(--text-3);line-height:1.4;margin-top:1px}
+.lp-identity{position:absolute;left:50%;bottom:25px;transform:translateX(-50%);height:34px;border-radius:999px;border:1px solid var(--line);background:rgba(8,13,21,.74);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:9px;color:var(--text-3);white-space:nowrap;z-index:3}
+.lp-identity span{display:flex;align-items:center;gap:5px}
+.lp-identity i{width:3px;height:3px;border-radius:50%;background:var(--text-4)}
+.lp-identity b{font-weight:500;color:var(--text-2)}
+.lp-identity .ico{width:11px;height:11px;color:var(--teal)}
+
+
+/* ==================== v2 confirmed: sidebar retained + bolder ==================== */
+.app-shell{display:flex;width:1440px;height:900px;overflow:hidden;background:var(--ink-0)}
+.sidebar{width:224px;flex:none;height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:0 12px 12px;border-right:1px solid var(--line);background:linear-gradient(180deg,#080e17 0%,#060a10 100%);z-index:20}
+.sidebar::before{content:'';position:absolute;left:-120px;top:-150px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(77,226,207,.17),rgba(77,226,207,.04) 48%,transparent 70%);pointer-events:none}
+.sidebar::after{content:'';position:absolute;left:-100px;bottom:-140px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(157,140,255,.12),transparent 68%);pointer-events:none}
+.sidebar>*{position:relative;z-index:1}
+.sidebar__brand{height:64px;display:flex;align-items:center;gap:9px;padding:0 10px 0 12px;flex:none}
+.sidebar__brand .brand-mark{width:28px;height:28px}
+.sidebar__brand .brand-word{font-size:15px}
+.sidebar__brand .brand-sub{margin-left:1px}
+.side-nav{display:flex;flex-direction:column;gap:3px;padding-top:4px;flex:none}
+.side-item{height:38px;display:flex;align-items:center;gap:10px;padding:0 11px;border-radius:10px;color:var(--text-2);font-size:12.5px;font-weight:500;position:relative;white-space:nowrap}
+.side-item .ico{width:16px;height:16px;color:var(--text-3);flex:none}
+.side-item .cnt{margin-left:auto;font-family:var(--font-display);font-size:9.5px;color:var(--text-3);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.02)}
+.side-item.active{color:#f3ffe3;background:linear-gradient(90deg,rgba(200,247,107,.13),rgba(200,247,107,.025) 72%,transparent);box-shadow:inset 0 0 0 1px rgba(200,247,107,.11)}
+.side-item.active::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--lime);box-shadow:0 0 14px rgba(200,247,107,.8)}
+.side-item.active .ico{color:var(--lime)}
+.side-item.active .cnt{color:#dcff9f;border-color:rgba(200,247,107,.22);background:rgba(200,247,107,.06)}
+.side-divider{height:1px;background:var(--line);margin:14px 9px 12px;flex:none}
+.side-label{display:flex;align-items:center;justify-content:space-between;padding:0 11px 8px;font-family:var(--font-display);font-size:8.5px;font-weight:600;letter-spacing:.17em;color:var(--text-4);text-transform:uppercase;flex:none}
+.side-label .n{font-family:var(--font-mono);font-size:8px;letter-spacing:.02em;color:var(--text-4)}
+.group-item{height:32px;display:flex;align-items:center;gap:9px;padding:0 11px;font-size:11.5px;color:var(--text-2);white-space:nowrap;flex:none}
+.group-item .gd{width:6px;height:6px;border-radius:50%;flex:none}
+.group-item .gd.lime{background:var(--lime);box-shadow:0 0 8px rgba(200,247,107,.45)}
+.group-item .gd.iris{background:var(--violet);box-shadow:0 0 8px rgba(157,140,255,.45)}
+.group-item .gd.coral{background:var(--rose);box-shadow:0 0 8px rgba(255,143,163,.4)}
+.group-item .gd.mint{background:var(--teal);box-shadow:0 0 8px rgba(77,226,207,.45)}
+.group-item .gnum{margin-left:auto;font-family:var(--font-display);font-size:9.5px;color:var(--text-3)}
+.side-spacer{flex:1;min-height:10px}
+.side-update{position:relative;overflow:hidden;flex:none;margin:0 2px 10px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(160deg,rgba(21,32,48,.9),rgba(8,13,21,.94));padding:10px 11px 10px}
+.side-update::before{content:'';position:absolute;right:-36px;top:-46px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(200,247,107,.16),transparent 68%);pointer-events:none}
+.side-update .su-top{display:flex;align-items:center;justify-content:space-between;font-size:9.5px;color:var(--text-3);position:relative;z-index:1}
+.side-update .su-top b{font-family:var(--font-display);font-size:8.5px;font-weight:500;color:#d9ff9a;border:1px solid rgba(200,247,107,.2);background:rgba(200,247,107,.06);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.side-update .su-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text);margin-top:7px;position:relative;z-index:1}
+.side-update .su-title .ico{width:12px;height:12px;color:var(--lime)}
+.side-update .su-sub{font-size:9px;color:var(--text-3);margin-top:2px;position:relative;z-index:1}
+.side-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px;font-size:9px;color:var(--text-4);flex:none;white-space:nowrap}
+.side-foot .sf-l{display:flex;align-items:center;gap:5px}
+.side-foot .ico{width:10px;height:10px;color:var(--teal)}
+.side-foot .mono{font-size:8px;letter-spacing:.02em}
+.main-area{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.topbar{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(8,13,21,.72);backdrop-filter:blur(20px) saturate(140%);position:relative;z-index:10}
+.topbar .deck__cmd{margin-left:0;width:336px;height:34px;background:rgba(255,255,255,.03)}
+.topbar__right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.topbar__signal{display:flex;align-items:center;gap:7px;margin-right:4px;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.05em;color:var(--text-4);white-space:nowrap}
+.topbar__signal i{width:4px;height:4px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px rgba(77,226,207,.8)}
+.main-area .page{height:auto;flex:1;min-height:0;padding:20px 28px 22px;gap:14px}
+.main-area .page-head{height:46px}
+.main-area .page-head h1{font-size:28px;margin-top:4px}
+.main-area .page-head .lede{font-size:11.5px;margin-top:3px}
+.main-area .head-actions{padding-bottom:1px}
+.main-area .telemetry{height:68px}
+.main-area .metric{padding:0 16px}
+.main-area .metric__value{font-size:24px}
+.main-area .metric__hint{font-size:10px;max-width:112px}
+.main-area .grid-main{height:342px;grid-template-columns:minmax(0,1fr) 356px;gap:14px}
+.main-area .grid-bottom{grid-template-columns:minmax(0,1fr) 356px;gap:14px}
+.main-area .grid-bottom .identity-row,.main-area .grid-bottom .feed-row{height:56px}
+.main-area .atlas{background:radial-gradient(540px 280px at 62% 52%,rgba(77,226,207,.10),transparent 70%),linear-gradient(180deg,rgba(16,24,37,.94),rgba(9,14,22,.97));box-shadow:var(--shadow-card),0 0 80px -42px rgba(77,226,207,.5)}
+.main-area .atlas .panel-head{height:46px}
+.main-area .atlas-body{height:calc(100% - 46px);overflow:hidden}
+.main-area .atlas-body::after{content:'';position:absolute;left:62.3%;top:52%;width:430px;height:430px;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 205deg,transparent 0deg,rgba(200,247,107,.20) 38deg,transparent 102deg,rgba(157,140,255,.20) 190deg,transparent 262deg,rgba(77,226,207,.22) 322deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle,transparent 58%,#000 61%,#000 64.5%,transparent 67.5%);mask-image:radial-gradient(circle,transparent 58%,#000 61%,#000 64.5%,transparent 67.5%);pointer-events:none;z-index:1}
+.main-area .atlas-svg{z-index:0}
+.main-area .node{z-index:3}
+.atlas-float{position:absolute;display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(156,184,220,.14);background:rgba(8,13,21,.68);backdrop-filter:blur(12px);font-family:var(--font-mono);font-size:8.5px;letter-spacing:.02em;color:var(--text-3);z-index:4;white-space:nowrap}
+.atlas-float i{width:4px;height:4px;border-radius:50%;background:var(--teal);box-shadow:0 0 9px rgba(77,226,207,.85);flex:none}
+.atlas-float.lime i{background:var(--lime);box-shadow:0 0 9px rgba(200,247,107,.85)}
+.main-area .side-stack{gap:14px}
+.main-area .live{height:200px}
+.main-area .live .panel-head,.main-area .signal .panel-head{height:42px}
+.main-area .live-row{height:54px}
+.main-area .live-foot{height:36px}
+.main-area .signal-body{padding:0 16px;gap:14px;height:calc(100% - 42px)}
+.main-area .signal .ring{width:78px;height:78px}
+.main-area .signal .ring strong{font-size:21px}
+.main-area .signal .bars{gap:6px}
+.main-area .bar-row{grid-template-columns:70px minmax(0,1fr) 30px;font-size:10px;gap:7px}
+.main-area .atlas-focus{background:rgba(7,12,19,.7);backdrop-filter:blur(14px) saturate(140%);border-color:rgba(156,184,220,.15);box-shadow:0 14px 34px -18px rgba(0,0,0,.8),0 0 30px -20px rgba(200,247,107,.4)}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;top:-60%;left:-42%;width:30%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:rotate(24deg);pointer-events:none}
+.main-area .workspace{height:auto;flex:1;min-height:0;grid-template-columns:372px minmax(0,1fr)}
+.main-area .index-pane{padding:20px 12px 16px 18px}
+.main-area .index-head{margin-bottom:14px}
+.main-area .index-title h1{font-size:21px}
+.main-area .chips{margin-bottom:12px}
+.main-area .env-row{height:60px}
+.main-area .index-foot{padding:10px 4px 0}
+.main-area .index-foot .btn{height:36px}
+.main-area .passport{padding:20px 26px 22px;gap:12px;background:radial-gradient(640px 380px at 88% -6%,rgba(77,226,207,.11),transparent 70%),radial-gradient(480px 320px at 6% 104%,rgba(157,140,255,.075),transparent 70%),var(--ink-0)}
+.main-area .passport__title h1{font-size:26px}
+.main-area .passport__head{min-height:62px}
+.main-area .passport__head .sigil{width:54px;height:54px}
+.main-area .passport__actions .btn{height:36px}
+.main-area .passport__actions .btn-icon{width:36px;height:36px}
+.main-area .passport-grid{height:292px;gap:12px}
+.main-area .passport-grid .card:first-child{background:radial-gradient(340px 240px at 24% 24%,rgba(77,226,207,.13),transparent 70%),radial-gradient(240px 220px at 86% 84%,rgba(157,140,255,.08),transparent 70%),linear-gradient(180deg,rgba(15,23,36,.95),rgba(8,13,21,.97));box-shadow:var(--shadow-card),0 0 55px -34px rgba(77,226,207,.55)}
+.main-area .passport-grid .card:last-child{background:radial-gradient(260px 220px at 80% 24%,rgba(157,140,255,.12),transparent 70%),linear-gradient(180deg,rgba(15,23,36,.95),rgba(8,13,21,.97));box-shadow:var(--shadow-card),0 0 55px -34px rgba(157,140,255,.5)}
+.main-area .sig-body{padding:0 12px 8px}
+.main-area .sig-list{width:178px}
+.main-area .sig-row{font-size:10px;height:36px}
+.main-area .sig-foot{font-size:9px}
+.main-area .route-body{padding:0 12px 10px;gap:4px}
+.main-area .globe{width:124px;height:124px}
+.main-area .route-info .city{font-size:13px}
+.main-area .route-info .time strong{font-size:21px}
+.main-area .route-line{font-size:9px;gap:5px;margin-top:9px}
+.main-area .route-note{font-size:9px;margin-top:8px}
+.main-area .meta-strip{height:76px;grid-template-columns:repeat(5,minmax(0,1fr)) 106px}
+.main-area .meta-cell{padding:0 12px}
+.main-area .meta-cell .mvalue{font-size:11px}
+.main-area .meta-cell .mvalue.mono{font-size:10px}
+.main-area .meta-cell .mlabel{font-size:9px}
+.main-area .meta-score{padding:0 8px 0 11px;gap:6px}
+.main-area .meta-score .ring{width:42px;height:42px}
+.main-area .passport-bottom{gap:12px}
+.main-area .passport-bottom .card-head{height:38px}
+.main-area .act-row{height:44px;padding:0 14px}
+.main-area .note-body{padding:0 14px 12px}
+.main-area .note-text{font-size:11px}
+.studio-body{background:radial-gradient(640px 360px at 10% 0%,rgba(77,226,207,.06),transparent 70%),#060a11}
+.form-pane{background:radial-gradient(620px 340px at 20% 0%,rgba(77,226,207,.085),transparent 72%),radial-gradient(520px 380px at 96% 100%,rgba(157,140,255,.065),transparent 72%),#060a11}
+.preview-card{box-shadow:0 30px 70px -42px #000,0 0 60px -32px rgba(77,226,207,.5)}
+.preview-rail{background:radial-gradient(360px 280px at 72% 8%,rgba(77,226,207,.12),transparent 70%),linear-gradient(180deg,#080d15,#060a10)}
+.launchpad{background:radial-gradient(760px 440px at 16% 4%,rgba(77,226,207,.14),transparent 70%),radial-gradient(720px 460px at 88% 96%,rgba(157,140,255,.14),transparent 70%),radial-gradient(560px 360px at 50% 42%,rgba(77,226,207,.045),transparent 72%),#05090f}
+.lp-main h1 em{background:linear-gradient(100deg,#e5ffa1 0%,#64e8d0 52%,#b5a7ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(200,247,107,.22))}
+.lp-search{border-color:rgba(200,247,107,.34);box-shadow:0 24px 60px -30px rgba(0,0,0,.9),0 0 0 4px rgba(200,247,107,.045),0 0 50px -18px rgba(200,247,107,.28)}
+.fav{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(18,28,42,.84),rgba(9,14,22,.88))}
+.fav::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.075),transparent 38%);pointer-events:none}
+
+
+.main-area .workspace{grid-template-columns:332px minmax(0,1fr)}
+.main-area .index-pane{padding:20px 10px 16px 16px}
+.main-area .chips{gap:4px;overflow-x:auto;scrollbar-width:none}
+.main-area .chips::-webkit-scrollbar{display:none}
+.main-area .filter-chip{padding:0 6px;font-size:10px;gap:4px}
+.main-area .passport{padding:20px 24px 22px}
+.main-area .route-body{gap:6px;padding:0 10px 10px}
+.main-area .globe{width:108px;height:108px}
+.main-area .route-info .time small{font-size:9px}
+.route-tz{font-family:var(--font-mono);font-size:8.5px;color:var(--text-3);margin-top:2px;white-space:nowrap;letter-spacing:-.01em}
+.main-area .bar-row{grid-template-columns:82px minmax(0,1fr) 28px}
+.main-area .sig-visual svg{max-width:300px}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19 14.5 14.5 0 0 0 0-19"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-copy-plus" viewBox="0 0 24 24"><line x1="15" x2="15" y1="12" y2="18"/><line x1="12" x2="18" y1="15" y2="15"/><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-sigil-a" viewBox="0 0 40 40"><circle cx="20" cy="20" r="10.5"/><path d="M20 4.5v6.5M20 29v6.5M4.5 20H11M29 20h6.5"/><circle cx="20" cy="20" r="3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sigil-b" viewBox="0 0 40 40"><path d="M20 5.5c7.5 0 13 5.8 13 12.8 0 8.2-5.5 13-11 16.2"/><path d="M20 11c4.2 0 7.2 3.2 7.2 7.4 0 5-3.2 8.2-7.2 11.1-4-2.9-7.2-6.1-7.2-11.1C12.8 14.2 15.8 11 20 11Z"/><circle cx="20" cy="19" r="2.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sigil-c" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13.5"/><path d="M9.5 20h21M20 6.5c-4.6 4-4.6 23 0 27M20 6.5c4.6 4 4.6 23 0 27"/><circle cx="26" cy="14" r="2.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sigil-d" viewBox="0 0 40 40"><path d="M8 24c0-8 5.5-14 12-14s12 5.2 12 12-4.6 11-10.5 11H13"/><path d="M14 25c0-4.2 2.6-7 6-7s6 2.7 6 6-2.3 5.2-5.2 5.2"/><circle cx="21.5" cy="24" r="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+</defs></svg>
+
+<!-- ================================ DASHBOARD ================================ -->
+<section class="screen" id="dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar__brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3.2c.55 4.5 2.3 6.25 6.8 6.8-4.5.55-6.25 2.3-6.8 6.8-.55-4.5-2.3-6.25-6.8-6.8 4.5-.55 6.25-2.3 6.8-6.8Z" fill="#07110a"/><circle cx="18.4" cy="17.8" r="1.35" fill="#07110a" opacity=".68"/></svg></span><span class="brand-word">VELA</span><span class="brand-sub">ATLAS</span></div>
+      <nav class="side-nav">
+        <a class="side-item active" href="#dashboard"><svg class="ico"><use href="#i-grid"/></svg>工作台</a>
+        <a class="side-item" href="#environments"><svg class="ico"><use href="#i-layers"/></svg>空间<span class="cnt">06</span></a>
+        <a class="side-item" href="#proxies"><svg class="ico"><use href="#i-network"/></svg>网络<span class="cnt">03</span></a>
+        <a class="side-item" href="#activity"><svg class="ico"><use href="#i-history"/></svg>动态</a>
+        <a class="side-item" href="#settings"><svg class="ico"><use href="#i-sliders"/></svg>设置</a>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-label"><span>空间分组</span><span class="n">GROUPS · 04</span></div>
+      <div class="group-item"><i class="gd lime"></i>电商运营<span class="gnum">2</span></div>
+      <div class="group-item"><i class="gd iris"></i>社媒矩阵<span class="gnum">1</span></div>
+      <div class="group-item"><i class="gd coral"></i>广告投放<span class="gnum">1</span></div>
+      <div class="group-item"><i class="gd mint"></i>测试空间<span class="gnum">2</span></div>
+      <div class="side-spacer"></div>
+      <div class="side-update">
+        <div class="su-top"><span>版本动态</span><b>ATLAS PREVIEW</b></div>
+        <div class="su-title"><svg class="ico"><use href="#i-sparkles"/></svg>全新空间界面</div>
+        <div class="su-sub">设计预览稿 · 尚未发布</div>
+      </div>
+      <div class="side-foot"><span class="sf-l"><svg class="ico"><use href="#i-shield"/></svg>仅保存在本机</span><span class="mono">v1.4.0-atlas</span></div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="deck__cmd"><svg class="ico"><use href="#i-search"/></svg><span>搜索空间、路由或操作</span><kbd>⌘ K</kbd></div>
+        <div class="topbar__right">
+          <div class="session-pill"><span class="pulse"></span>2 个会话运行中</div>
+          <button class="icon-btn"><svg class="ico"><use href="#i-sun"/></svg></button>
+          <button class="icon-btn bordered bell-wrap"><svg class="ico"><use href="#i-bell"/></svg></button>
+        </div>
+      </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="kicker"><span class="dot"></span><b>OBSERVATORY</b><span class="sep">/</span><span>12 月 27 日 · 星期日</span></div>
+        <h1>工作台</h1>
+        <p class="lede">六重空间，一眼看清谁在运行、从哪里出发。</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost"><svg class="ico"><use href="#i-power"/></svg>全部关闭</button>
+        <button class="btn btn-primary"><svg class="ico"><use href="#i-plus"/></svg>新建空间</button>
+      </div>
+    </div>
+
+    <section class="telemetry">
+      <div class="metric">
+        <div class="metric__label"><svg class="ico"><use href="#i-layers"/></svg>全部空间</div>
+        <div class="metric__row"><span class="metric__value">06</span><span class="metric__unit">个</span><span class="metric__hint">分布于 4 个分组</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric__label"><svg class="ico"><use href="#i-play"/></svg>正在运行</div>
+        <div class="metric__row"><span class="metric__value lime">02</span><span class="metric__unit">个会话</span><span class="metric__hint">北美站 · 东京品牌</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric__label"><svg class="ico"><use href="#i-network"/></svg>出口路由</div>
+        <div class="metric__row"><span class="metric__value">03</span><span class="metric__unit">条</span><span class="metric__hint">全部在线 · 平均 42 ms</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric__label"><svg class="ico"><use href="#i-history"/></svg>今日启动</div>
+        <div class="metric__row"><span class="metric__value">12</span><span class="metric__unit">次</span><span class="metric__hint">较昨日 +3</span></div>
+      </div>
+    </section>
+
+    <section class="grid-main">
+      <article class="panel atlas">
+        <div class="panel-head">
+          <div class="panel-title"><h3>空间星图</h3><span class="eyebrow">Space Constellation</span></div>
+          <div style="display:flex;align-items:center">
+            <div class="atlas-legend"><span><i class="on"></i>运行中</span><span><i class="off"></i>待机</span></div>
+            <a class="text-link" href="#environments">打开图集<svg class="ico"><use href="#i-arrow-ur"/></svg></a>
+          </div>
+        </div>
+        <div class="atlas-body">
+          <svg class="atlas-svg" viewBox="0 0 968 304" fill="none" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4de2cf" stop-opacity=".22"/><stop offset=".45" stop-color="#4de2cf" stop-opacity=".08"/><stop offset="1" stop-color="#4de2cf" stop-opacity="0"/></radialGradient>
+              <radialGradient id="coreFill" cx="30%" cy="25%" r="85%"><stop offset="0" stop-color="#e5ffad"/><stop offset=".45" stop-color="#6fe8ce"/><stop offset="1" stop-color="#4a8dff"/></radialGradient>
+              <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4de2cf" stop-opacity=".38"/><stop offset="1" stop-color="#4de2cf" stop-opacity=".04"/></linearGradient>
+              <linearGradient id="beamA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8f76b" stop-opacity=".08"/><stop offset="1" stop-color="#c8f76b" stop-opacity="0"/></linearGradient>
+              <linearGradient id="beamB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4de2cf" stop-opacity=".07"/><stop offset="1" stop-color="#4de2cf" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect x="0" y="0" width="968" height="304" fill="url(#panelFade)"/>
+            <g opacity=".9">
+              <path d="M660 0 968 120V0Z" fill="url(#beamA)"/><path d="M780 0 968 86V0Z" fill="url(#beamB)"/>
+              <path d="M0 250 230 304H0Z" fill="url(#beamB)" opacity=".5"/>
+            </g>
+            <g stroke="#9fb8d6" stroke-opacity=".07" stroke-width="1">
+              <path d="M0 76h968M0 152h968M0 228h968"/><path d="M121 0v304M242 0v304M363 0v304M484 0v304M605 0v304M726 0v304M847 0v304"/>
+            </g>
+            <g transform="translate(603 158) rotate(-17)">
+              <ellipse rx="336" ry="128" stroke="#9fb8d6" stroke-opacity=".17" stroke-dasharray="2 7"/>
+              <ellipse rx="246" ry="92" stroke="#9fb8d6" stroke-opacity=".12"/>
+              <ellipse rx="158" ry="58" stroke="#9fb8d6" stroke-opacity=".10" stroke-dasharray="1 5"/>
+              <ellipse rx="392" ry="150" stroke="#9fb8d6" stroke-opacity=".07"/>
+            </g>
+            <g stroke="url(#lineGrad)" stroke-width="1">
+              <path d="M603 158 C 500 110, 390 80, 252 94"/>
+              <path d="M603 158 C 680 90, 745 66, 806 62"/>
+              <path d="M603 158 C 710 165, 790 172, 870 182"/>
+              <path d="M603 158 C 520 200, 450 226, 360 240"/>
+              <path d="M603 158 C 600 110, 598 78, 592 42"/>
+              <path d="M603 158 C 670 210, 720 238, 748 254"/>
+            </g>
+            <g fill="#9fb8d6" fill-opacity=".32"><circle cx="252" cy="94" r="2"/><circle cx="806" cy="62" r="2"/><circle cx="870" cy="182" r="2"/><circle cx="360" cy="240" r="2"/><circle cx="592" cy="42" r="2"/><circle cx="748" cy="254" r="2"/></g>
+            <circle cx="603" cy="158" r="104" fill="url(#coreGlow)"/>
+            <circle cx="603" cy="158" r="43" fill="#0a121c" stroke="#a8f4e9" stroke-opacity=".22"/>
+            <circle cx="603" cy="158" r="33" fill="url(#coreFill)"/>
+            <path d="M603 143.5c1.7 7 4 9.3 11 11-7 1.7-9.3 4-11 11-1.7-7-4-9.3-11-11 7-1.7 9.3-4 11-11Z" fill="#07110a"/>
+            <circle cx="616.5" cy="168.5" r="2" fill="#07110a" opacity=".7"/>
+            <g fill="#4de2cf" fill-opacity=".7"><circle cx="329" cy="113" r="1.6"/><circle cx="434" cy="55" r="1.4"/><circle cx="762" cy="118" r="1.6"/><circle cx="510" cy="262" r="1.4"/><circle cx="823" cy="240" r="1.2"/><circle cx="170" cy="214" r="1.2"/></g>
+          </svg>
+          <div class="atlas-float lime" style="left:38%;top:11%"><i></i>SIGNAL · LIVE</div>
+          <div class="atlas-float" style="right:3%;bottom:10%"><i></i>UTC−8 · LOS ANGELES</div>
+          <div class="node selected" style="left:25.8%;top:31%"><span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span><span class="node__label"><i></i>北美独立站</span></div>
+          <div class="node" style="left:83%;top:20.5%"><span class="sigil iris"><svg><use href="#i-sigil-b"/></svg></span><span class="node__label"><i></i>东京品牌</span></div>
+          <div class="node right" style="left:89.8%;top:60%"><span class="sigil coral"><svg><use href="#i-sigil-c"/></svg></span><span class="node__label"><i></i>欧洲投放</span></div>
+          <div class="node" style="left:37.2%;top:79%"><span class="sigil mint"><svg><use href="#i-sigil-d"/></svg></span><span class="node__label"><i></i>内容试验田</span></div>
+          <div class="node up" style="left:61.2%;top:22%"><span class="sigil sky"><svg><use href="#i-sigil-a"/></svg></span><span class="node__label"><i></i>独立开发</span></div>
+          <div class="node right" style="left:77.3%;top:83.5%"><span class="sigil amber"><svg><use href="#i-sigil-c"/></svg></span><span class="node__label"><i></i>研究沙盒</span></div>
+          <div class="atlas-focus">
+            <span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span>
+            <div><strong>北美独立站 · 主理人</strong><small>Windows 11 · 洛杉矶 · 直连</small></div>
+            <button class="go"><svg class="ico" style="width:10px;height:10px"><use href="#i-play"/></svg>切换</button>
+          </div>
+        </div>
+      </article>
+
+      <div class="side-stack">
+        <article class="panel live">
+          <div class="panel-head">
+            <div class="panel-title"><h3>正在运行</h3><span class="eyebrow">Live Sessions</span><span class="live__count">02</span></div>
+            <button class="btn-icon"><svg class="ico"><use href="#i-power"/></svg></button>
+          </div>
+          <div class="live-row">
+            <span class="sigil sm lime"><svg><use href="#i-sigil-a"/></svg></span>
+            <div class="info"><strong>北美独立站 · 主理人</strong><small><i></i>Windows 11 · 洛杉矶 · 直连</small></div>
+            <button class="btn-icon line"><svg class="ico"><use href="#i-arrow-ur"/></svg></button>
+          </div>
+          <div class="live-row">
+            <span class="sigil sm iris"><svg><use href="#i-sigil-b"/></svg></span>
+            <div class="info"><strong>日本社媒 · 品牌号</strong><small><i></i>macOS · 东京 · 直连</small></div>
+            <button class="btn-icon line"><svg class="ico"><use href="#i-arrow-ur"/></svg></button>
+          </div>
+          <div class="live-foot"><span>窗口已就绪，切换时保留当前标签</span><span class="mono">2 / 6</span></div>
+        </article>
+        <article class="panel signal">
+          <div class="panel-head">
+            <div class="panel-title"><h3>配置信号</h3><span class="eyebrow">Signal Health</span></div>
+            <span class="chip chip-lime"><span class="cd"></span>全部通过</span>
+          </div>
+          <div class="signal-body">
+            <div class="ring">
+              <svg viewBox="0 0 82 82"><circle cx="41" cy="41" r="35" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="41" cy="41" r="35" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="8.8"/><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7ff87"/><stop offset=".6" stop-color="#5fe6ce"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs></svg>
+              <div class="ring-copy"><strong>96</strong><small>平均分</small></div>
+            </div>
+            <div class="bars">
+              <div class="bar-row"><em>Canvas 噪声</em><span class="bar"><i style="width:100%"></i></span><b>100%</b></div>
+              <div class="bar-row"><em>WebGL 伪装</em><span class="bar"><i class="violet" style="width:100%"></i></span><b>100%</b></div>
+              <div class="bar-row"><em>时区协调</em><span class="bar"><i class="teal" style="width:100%"></i></span><b>100%</b></div>
+              <div class="bar-row"><em>WebRTC 防泄漏</em><span class="bar"><i class="amber" style="width:100%"></i></span><b>100%</b></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <article class="panel recent">
+        <div class="panel-head">
+          <div class="panel-title"><h3>最近空间</h3><span class="eyebrow">Continue where you left</span></div>
+          <a class="text-link" href="#environments">全部 06<svg class="ico"><use href="#i-arrow-ur"/></svg></a>
+        </div>
+        <div class="identity-row">
+          <span class="sigil sm lime"><svg><use href="#i-sigil-a"/></svg></span>
+          <div class="info"><strong>北美独立站 · 主理人</strong><small>电商运营<i></i>Windows 11<i></i>洛杉矶 · 直连</small></div>
+          <span class="when">2 小时前</span>
+          <div class="row-actions"><button class="btn-icon"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn btn-secondary btn-sm"><svg class="ico"><use href="#i-play"/></svg>切换</button></div>
+        </div>
+        <div class="identity-row">
+          <span class="sigil sm iris"><svg><use href="#i-sigil-b"/></svg></span>
+          <div class="info"><strong>日本社媒 · 品牌号</strong><small>社媒矩阵<i></i>macOS<i></i>东京 · 直连</small></div>
+          <span class="when">8 小时前</span>
+          <div class="row-actions"><button class="btn-icon"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn btn-secondary btn-sm"><svg class="ico"><use href="#i-play"/></svg>切换</button></div>
+        </div>
+        <div class="identity-row">
+          <span class="sigil sm coral"><svg><use href="#i-sigil-c"/></svg></span>
+          <div class="info"><strong>欧洲广告 · 投放手</strong><small>广告投放<i></i>Windows 11<i></i>伦敦 · 住宅代理</small></div>
+          <span class="when">1 天前</span>
+          <div class="row-actions"><button class="btn-icon"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn btn-secondary btn-sm"><svg class="ico"><use href="#i-play"/></svg>启动</button></div>
+        </div>
+        <div class="identity-row">
+          <span class="sigil sm mint"><svg><use href="#i-sigil-d"/></svg></span>
+          <div class="info"><strong>内容增长 · 试验田</strong><small>测试空间<i></i>Ubuntu Linux<i></i>纽约 · 直连</small></div>
+          <span class="when">2 天前</span>
+          <div class="row-actions"><button class="btn-icon"><svg class="ico"><use href="#i-pencil"/></svg></button><button class="btn btn-secondary btn-sm"><svg class="ico"><use href="#i-play"/></svg>启动</button></div>
+        </div>
+      </article>
+      <article class="panel feed">
+        <div class="panel-head">
+          <div class="panel-title"><h3>最近动态</h3><span class="eyebrow">Signal Log</span></div>
+          <a class="text-link" href="#activity">全部记录<svg class="ico"><use href="#i-arrow-ur"/></svg></a>
+        </div>
+        <div class="feed-row"><span class="feed-ico lime"><svg class="ico"><use href="#i-play"/></svg></span><span class="text">已启动「北美独立站 · 主理人」</span><time>2 小时前</time></div>
+        <div class="feed-row"><span class="feed-ico violet"><svg class="ico"><use href="#i-sparkles"/></svg></span><span class="text">已按出口地区匹配「欧洲广告」的语言与时区</span><time>5 小时前</time></div>
+        <div class="feed-row"><span class="feed-ico teal"><svg class="ico"><use href="#i-network"/></svg></span><span class="text">代理「洛杉矶住宅 · 主线路」连通正常 · 42 ms</span><time>昨天</time></div>
+        <div class="feed-row"><span class="feed-ico amber"><svg class="ico"><use href="#i-check"/></svg></span><span class="text">空间自检完成 · 8 项检查全部通过</span><time>昨天</time></div>
+      </article>
+    </section>
+  </main>
+    </div>
+  </div>
+</section>
+
+
+<!-- =============================== ENVIRONMENTS ============================== -->
+<section class="screen" id="environments">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar__brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3.2c.55 4.5 2.3 6.25 6.8 6.8-4.5.55-6.25 2.3-6.8 6.8-.55-4.5-2.3-6.25-6.8-6.8 4.5-.55 6.25-2.3 6.8-6.8Z" fill="#07110a"/><circle cx="18.4" cy="17.8" r="1.35" fill="#07110a" opacity=".68"/></svg></span><span class="brand-word">VELA</span><span class="brand-sub">ATLAS</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="#dashboard"><svg class="ico"><use href="#i-grid"/></svg>工作台</a>
+        <a class="side-item active" href="#environments"><svg class="ico"><use href="#i-layers"/></svg>空间<span class="cnt">06</span></a>
+        <a class="side-item" href="#proxies"><svg class="ico"><use href="#i-network"/></svg>网络<span class="cnt">03</span></a>
+        <a class="side-item" href="#activity"><svg class="ico"><use href="#i-history"/></svg>动态</a>
+        <a class="side-item" href="#settings"><svg class="ico"><use href="#i-sliders"/></svg>设置</a>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-label"><span>空间分组</span><span class="n">GROUPS · 04</span></div>
+      <div class="group-item"><i class="gd lime"></i>电商运营<span class="gnum">2</span></div>
+      <div class="group-item"><i class="gd iris"></i>社媒矩阵<span class="gnum">1</span></div>
+      <div class="group-item"><i class="gd coral"></i>广告投放<span class="gnum">1</span></div>
+      <div class="group-item"><i class="gd mint"></i>测试空间<span class="gnum">2</span></div>
+      <div class="side-spacer"></div>
+      <div class="side-update">
+        <div class="su-top"><span>版本动态</span><b>ATLAS PREVIEW</b></div>
+        <div class="su-title"><svg class="ico"><use href="#i-sparkles"/></svg>全新空间界面</div>
+        <div class="su-sub">设计预览稿 · 尚未发布</div>
+      </div>
+      <div class="side-foot"><span class="sf-l"><svg class="ico"><use href="#i-shield"/></svg>仅保存在本机</span><span class="mono">v1.4.0-atlas</span></div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="deck__cmd"><svg class="ico"><use href="#i-search"/></svg><span>搜索空间、路由或操作</span><kbd>⌘ K</kbd></div>
+        <div class="topbar__right">
+          <div class="session-pill"><span class="pulse"></span>2 个会话运行中</div>
+          <button class="icon-btn"><svg class="ico"><use href="#i-sun"/></svg></button>
+          <button class="icon-btn bordered bell-wrap"><svg class="ico"><use href="#i-bell"/></svg></button>
+        </div>
+      </header>
+
+  <div class="workspace">
+    <aside class="index-pane">
+      <div class="index-head">
+        <div class="index-title"><h1>空间</h1><span class="count">06</span></div>
+        <div class="index-actions">
+          <button class="btn-icon line"><svg class="ico"><use href="#i-copy-plus"/></svg></button>
+          <button class="btn btn-primary btn-sm"><svg class="ico"><use href="#i-plus"/></svg>新建</button>
+        </div>
+      </div>
+      <div class="search"><svg class="ico"><use href="#i-search"/></svg><span>搜索空间名称、分组或城市…</span><kbd>⌘ F</kbd></div>
+      <div class="chips">
+        <span class="filter-chip active">全部<b>6</b></span>
+        <span class="filter-chip">运行中<b>2</b></span>
+        <span class="filter-chip">电商运营<b>1</b></span>
+        <span class="filter-chip">社媒矩阵<b>1</b></span>
+        <span class="filter-chip">广告投放<b>1</b></span>
+      </div>
+      <div class="index-label"><span>全部空间 / All spaces</span><span>按最近使用</span></div>
+      <div class="index-list">
+        <div class="env-row active">
+          <span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span>
+          <div class="text"><strong>北美独立站 · 主理人</strong><small>Windows 11<i></i>洛杉矶 · 直连</small></div>
+          <div class="meta"><time>2 小时前</time><span class="run-dot"><i></i>运行中</span></div>
+        </div>
+        <div class="env-row">
+          <span class="sigil iris"><svg><use href="#i-sigil-b"/></svg></span>
+          <div class="text"><strong>日本社媒 · 品牌号</strong><small>macOS<i></i>东京 · 直连</small></div>
+          <div class="meta"><time>8 小时前</time><span class="run-dot"><i></i>运行中</span></div>
+        </div>
+        <div class="env-row">
+          <span class="sigil coral"><svg><use href="#i-sigil-c"/></svg></span>
+          <div class="text"><strong>欧洲广告 · 投放手</strong><small>Windows 11<i></i>伦敦 · 住宅代理</small></div>
+          <div class="meta"><time>1 天前</time><span class="idle-dot"></span></div>
+        </div>
+        <div class="env-row">
+          <span class="sigil mint"><svg><use href="#i-sigil-d"/></svg></span>
+          <div class="text"><strong>内容增长 · 试验田</strong><small>Ubuntu Linux<i></i>纽约 · 直连</small></div>
+          <div class="meta"><time>2 天前</time><span class="idle-dot"></span></div>
+        </div>
+        <div class="env-row">
+          <span class="sigil sky"><svg><use href="#i-sigil-a"/></svg></span>
+          <div class="text"><strong>独立开发 · 本地测试</strong><small>macOS<i></i>上海 · 直连</small></div>
+          <div class="meta"><time>3 天前</time><span class="idle-dot"></span></div>
+        </div>
+        <div class="env-row">
+          <span class="sigil amber"><svg><use href="#i-sigil-c"/></svg></span>
+          <div class="text"><strong>研究沙盒 · 指纹实验</strong><small>Windows 11<i></i>新加坡 · 住宅代理</small></div>
+          <div class="meta"><time>5 天前</time><span class="idle-dot"></span></div>
+        </div>
+      </div>
+      <div class="index-foot">
+        <button class="btn btn-secondary"><svg class="ico"><use href="#i-copy-plus"/></svg>批量新建</button>
+        <button class="btn btn-primary"><svg class="ico"><use href="#i-plus"/></svg>新建空间</button>
+      </div>
+    </aside>
+
+    <main class="passport">
+      <div class="passport__crumb">
+        <div class="crumb"><span>空间图集</span><svg class="ico"><use href="#i-chevron"/></svg><span>电商运营</span><svg class="ico"><use href="#i-chevron"/></svg><b>北美独立站 · 主理人</b></div>
+        <span class="mono" style="font-size:9.5px;color:var(--text-3);letter-spacing:.06em">ENV-03&nbsp;&nbsp;·&nbsp;&nbsp;SEED AFB600</span>
+      </div>
+
+      <div class="passport__head">
+        <span class="sigil lime lg"><svg><use href="#i-sigil-a"/></svg></span>
+        <div class="passport__title">
+          <div class="passport__badges"><span class="chip chip-lime"><span class="cd"></span>运行中</span><span class="chip">电商运营</span><span class="chip">主账号</span></div>
+          <h1>北美独立站 · 主理人</h1>
+          <div class="passport__sub"><span>Windows 11</span><i></i><span>Chrome 156.0.0.0</span><i></i><span>创建于 2026/12/26</span><i></i><span class="mono">ID 8f3a…c21e</span></div>
+        </div>
+        <div class="passport__actions">
+          <button class="btn btn-primary"><svg class="ico"><use href="#i-play"/></svg>启动空间</button>
+          <button class="btn btn-secondary"><svg class="ico"><use href="#i-pencil"/></svg>编辑</button>
+          <button class="btn-icon"><svg class="ico"><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+
+      <div class="passport-grid">
+        <section class="card">
+          <div class="card-head">
+            <div class="left"><h3>指纹签名</h3><span class="eyebrow">Signature</span></div>
+            <span class="seed">SEED · AFB600</span>
+          </div>
+          <div class="sig-body">
+            <div class="sig-visual">
+              <svg viewBox="0 0 330 236" fill="none">
+                <defs>
+                  <radialGradient id="sigGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4de2cf" stop-opacity=".18"/><stop offset=".55" stop-color="#4de2cf" stop-opacity=".06"/><stop offset="1" stop-color="#4de2cf" stop-opacity="0"/></radialGradient>
+                  <linearGradient id="sigStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8f76b"/><stop offset=".55" stop-color="#4de2cf"/><stop offset="1" stop-color="#9d8cff"/></linearGradient>
+                  <linearGradient id="sigStroke2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d8cff" stop-opacity=".8"/><stop offset="1" stop-color="#4de2cf" stop-opacity=".05"/></linearGradient>
+                  <radialGradient id="sigCore" cx="32%" cy="26%" r="85%"><stop offset="0" stop-color="#e4ffab"/><stop offset=".5" stop-color="#62e6ce"/><stop offset="1" stop-color="#4b8eff"/></radialGradient>
+                </defs>
+                <circle cx="165" cy="118" r="112" fill="url(#sigGlow)"/>
+                <g transform="translate(165 118)">
+                  <circle r="99" stroke="#9fb8d6" stroke-opacity=".14" stroke-dasharray="1 7"/>
+                  <circle r="86" stroke="url(#sigStroke)" stroke-width="1.2" stroke-dasharray="260 90 150 40" transform="rotate(-38)"/>
+                  <circle r="72" stroke="#9fb8d6" stroke-opacity=".19" stroke-dasharray="1 5"/>
+                  <circle r="59" stroke="url(#sigStroke2)" stroke-width="1.2" stroke-dasharray="150 70 90 50" transform="rotate(64)"/>
+                  <circle r="44" stroke="#9fb8d6" stroke-opacity=".18"/>
+                  <path d="M-96 0A96 96 0 0 1 0-96" stroke="#c8f76b" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M68 68A96 96 0 0 0 96 0" stroke="#9d8cff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
+                  <g stroke="#9fb8d6" stroke-opacity=".32" stroke-width="1"><path d="M0-104V-94M104 0H94M0 104V94M-104 0H-94"/><path d="M-73.5-73.5l7 7M73.5-73.5l-7 7M73.5 73.5l-7-7M-73.5 73.5l7-7"/></g>
+                  <g fill="#c8f76b"><circle cx="0" cy="-86" r="2.4"/><circle cx="61" cy="-61" r="1.8" fill="#4de2cf"/><circle cx="-78" cy="38" r="1.7" fill="#9d8cff"/><circle cx="24" cy="59" r="1.6" fill="#4de2cf"/></g>
+                  <circle r="27" fill="#0a121c" stroke="#a8f4e9" stroke-opacity=".22"/>
+                  <circle r="20" fill="url(#sigCore)"/>
+                  <path d="M0-9.5c1 4.2 2.4 5.6 6.6 6.6-4.2 1-5.6 2.4-6.6 6.6-1-4.2-2.4-5.6-6.6-6.6 4.2-1 5.6-2.4 6.6-6.6Z" fill="#07110a"/>
+                </g>
+                <text x="22" y="30" fill="#6d7e93" font-family="'SF Mono',monospace" font-size="7.5" letter-spacing="1.5">SPACE SIGNATURE / 01</text>
+                <text x="22" y="216" fill="#4e5d70" font-family="'SF Mono',monospace" font-size="7.5" letter-spacing="1.2">CANVAS · WEBGL · AUDIO · SEED AFB600</text>
+                <text x="308" y="30" text-anchor="end" fill="#6d7e93" font-family="'SF Mono',monospace" font-size="7.5" letter-spacing="1.2">STABLE</text>
+              </svg>
+            </div>
+            <div class="sig-list">
+              <div class="sig-row"><span class="lab"><i></i>Canvas 噪声</span><span class="val"><svg class="ico"><use href="#i-check"/></svg>已启用</span></div>
+              <div class="sig-row"><span class="lab"><i class="v"></i>WebGL 伪装</span><span class="val muted">RTX 3060</span></div>
+              <div class="sig-row"><span class="lab"><i class="a"></i>Audio 噪声</span><span class="val"><svg class="ico"><use href="#i-check"/></svg>已启用</span></div>
+              <div class="sig-row"><span class="lab"><i class="l"></i>WebRTC 防泄漏</span><span class="val muted">仅代理模式</span></div>
+              <div class="sig-foot"><span class="dot"></span><span>配置不变时，这个空间的签名保持稳定。</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="left"><h3>出口路线</h3><span class="eyebrow">Route</span></div>
+            <span class="chip chip-lime"><span class="cd"></span>已对齐</span>
+          </div>
+          <div class="route-body">
+            <div class="globe">
+              <svg viewBox="0 0 142 142" fill="none">
+                <defs>
+                  <radialGradient id="globeBase" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="#163b50"/><stop offset=".55" stop-color="#0c2235"/><stop offset="1" stop-color="#07131f"/></radialGradient>
+                  <radialGradient id="globeShade" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#03080e" stop-opacity="0"/><stop offset="1" stop-color="#03080e" stop-opacity=".7"/></radialGradient>
+                  <radialGradient id="markerGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c8f76b" stop-opacity=".32"/><stop offset="1" stop-color="#c8f76b" stop-opacity="0"/></radialGradient>
+                  <pattern id="globeDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".78" fill="#78d6ff" opacity=".62"/></pattern>
+                  <clipPath id="globeClip"><circle cx="71" cy="71" r="55"/></clipPath>
+                </defs>
+                <circle cx="71" cy="71" r="67" stroke="#9fb8d6" stroke-opacity=".12" stroke-dasharray="2 6"/>
+                <circle cx="71" cy="71" r="55" fill="url(#globeBase)" stroke="#4de2cf" stroke-opacity=".24"/>
+                <g clip-path="url(#globeClip)">
+                  <rect x="16" y="16" width="110" height="110" fill="url(#globeDots)"/>
+                  <ellipse cx="51" cy="55" rx="23" ry="18" fill="#78d6ff" opacity=".11" transform="rotate(-18 51 55)"/>
+                  <ellipse cx="89" cy="78" rx="18" ry="24" fill="#4de2cf" opacity=".08" transform="rotate(22 89 78)"/>
+                  <ellipse cx="71" cy="71" rx="25" ry="55" stroke="#8fe8ff" stroke-opacity=".22"/>
+                  <ellipse cx="71" cy="71" rx="44" ry="55" stroke="#8fe8ff" stroke-opacity=".13"/>
+                  <ellipse cx="71" cy="71" rx="55" ry="21" stroke="#8fe8ff" stroke-opacity=".22"/>
+                  <ellipse cx="71" cy="71" rx="55" ry="38" stroke="#8fe8ff" stroke-opacity=".12"/>
+                  <circle cx="71" cy="71" r="55" fill="url(#globeShade)"/>
+                </g>
+                <g transform="translate(96 48)">
+                  <circle r="24" fill="url(#markerGlow)"/>
+                  <circle r="15" stroke="#c8f76b" stroke-opacity=".16" stroke-dasharray="2 4"/>
+                  <circle r="8" stroke="#c8f76b" stroke-opacity=".42"/>
+                  <circle r="4" fill="#c8f76b"/>
+                  <circle r="1.5" cx="-1.2" cy="-1.2" fill="#f4ffd9"/>
+                </g>
+                <path d="M71 71 96 48" stroke="#c8f76b" stroke-opacity=".28" stroke-dasharray="2 3"/>
+                <circle cx="71" cy="71" r="2" fill="#4de2cf"/>
+              </svg>
+            </div>
+            <div class="route-info">
+              <div class="label">Exit / 出口节点</div>
+              <div class="city">洛杉矶 · 美国</div>
+              <div class="time"><strong>21:29:08</strong><small>UTC−8</small></div>
+              <div class="route-tz">America/Los_Angeles</div>
+              <div class="route-line"><b>HTTP</b><span class="ln"></span><span>洛杉矶住宅 · 主线路</span><span class="ok"><svg class="ico"><use href="#i-check"/></svg></span></div>
+              <div class="route-note"><svg class="ico"><use href="#i-shield"/></svg><span>时区、语言与坐标已与出口地区对齐</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-cell"><span class="mlabel">操作系统</span><span class="mvalue">Windows 11</span></div>
+        <div class="meta-cell"><span class="mlabel">浏览器版本</span><span class="mvalue">Chrome 156.0.0.0</span></div>
+        <div class="meta-cell"><span class="mlabel">屏幕分辨率</span><span class="mvalue mono">1920 × 1080</span></div>
+        <div class="meta-cell"><span class="mlabel">处理器与内存</span><span class="mvalue">8 核 · 8 GB</span></div>
+        <div class="meta-cell"><span class="mlabel">首选语言</span><span class="mvalue">English (US) · en-US</span></div>
+        <div class="meta-score">
+          <div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="3"/><circle cx="22" cy="22" r="18" fill="none" stroke="#c8f76b" stroke-width="3" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><strong>100</strong></div>
+          <div class="lbl"><b>健康度</b>8 / 8 项通过</div>
+        </div>
+      </div>
+
+      <div class="passport-bottom">
+        <section class="card bottom-card">
+          <div class="card-head"><div class="left"><h3>最近活动</h3><span class="eyebrow">Activity</span></div><span class="text-link">全部记录<svg class="ico"><use href="#i-arrow-ur"/></svg></span></div>
+          <div class="act-row"><span class="ico-wrap lime"><svg class="ico"><use href="#i-play"/></svg></span><span class="txt">已启动「北美独立站 · 主理人」</span><time>2 小时前</time></div>
+          <div class="act-row"><span class="ico-wrap violet"><svg class="ico"><use href="#i-sparkles"/></svg></span><span class="txt">保存配置 · 时区、语言与出口地区完成对齐</span><time>昨天 18:42</time></div>
+          <div class="act-row"><span class="ico-wrap teal"><svg class="ico"><use href="#i-shield"/></svg></span><span class="txt">空间自检完成 · 8 项检查全部通过</span><time>昨天 18:40</time></div>
+          <div class="act-row"><span class="ico-wrap teal"><svg class="ico"><use href="#i-network"/></svg></span><span class="txt">已按出口地区匹配语言、时区与坐标</span><time>昨天 18:39</time></div>
+        </section>
+        <section class="card bottom-card">
+          <div class="card-head"><div class="left"><h3>备注</h3><span class="eyebrow">Note</span></div><button class="btn-icon" style="width:24px;height:24px"><svg class="ico" style="width:12px;height:12px"><use href="#i-pencil"/></svg></button></div>
+          <div class="note-body">
+            <p class="note-text">独立站后台与广告账户的专属工作空间。保持稳定的海外网络特征，不与其他账号共用出口。</p>
+            <div class="note-meta"><span>创建于 2026/12/26</span><span class="mono">ENV-03 · AFB600</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================== STUDIO ================================= -->
+<section class="screen" id="studio">
+  <header class="deck studio-deck">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3.2c.55 4.5 2.3 6.25 6.8 6.8-4.5.55-6.25 2.3-6.8 6.8-.55-4.5-2.3-6.25-6.8-6.8 4.5-.55 6.25-2.3 6.8-6.8Z" fill="#07110a"/><circle cx="18.4" cy="17.8" r="1.35" fill="#07110a" opacity=".68"/></svg></span>
+      <span class="brand-word">VELA</span>
+    </div>
+    <div class="studio-label"><i></i>SPACE STUDIO</div>
+    <div class="mode-switch"><span class="on">单个创建</span><span>批量创建</span></div>
+    <div class="deck__right">
+      <button class="btn btn-ghost"><svg class="ico"><use href="#i-x"/></svg>取消</button>
+      <button class="btn btn-primary"><svg class="ico"><use href="#i-check"/></svg>保存并应用</button>
+    </div>
+  </header>
+  <div class="studio-body">
+    <aside class="chapters">
+      <div class="chapter-label">Setup / 空间设置</div>
+      <div class="chapter done"><span class="no">01</span><div><strong>基础信息</strong><span class="hint">名称、分组与配色</span></div><svg class="ico"><use href="#i-check"/></svg></div>
+      <div class="chapter done"><span class="no">02</span><div><strong>设备指纹</strong><span class="hint">系统、硬件与噪声</span></div><svg class="ico"><use href="#i-check"/></svg></div>
+      <div class="chapter active"><span class="no">03</span><div><strong>网络与隐私</strong><span class="hint">出口路线与地区对齐</span></div><span class="here"></span></div>
+      <div class="chapter"><span class="no">04</span><div><strong>启动与搜索</strong><span class="hint">首页与默认引擎</span></div></div>
+      <div class="chapter-seed">
+        <div class="cl"><span>Seed</span><span>Space</span></div>
+        <div class="cv">afb600-7c21-4e9a</div>
+        <div class="cr"><svg class="ico"><use href="#i-sparkles"/></svg>随机重新生成</div>
+      </div>
+    </aside>
+
+    <main class="form-pane">
+      <div class="form-inner">
+        <div class="kicker"><b>STEP 03</b><span class="sep">/</span><span>04</span><span class="sep">·</span><span>NETWORK &amp; PRIVACY</span></div>
+        <h1>网络与隐私</h1>
+        <p class="form-sub">为这个空间选择出口路线，并让语言、时区与地理位置自然对齐。修改仅影响当前空间，保存后生效。</p>
+
+        <section class="form-section">
+          <div class="sec-head"><div class="sec-title"><span class="sn">03.1</span>出口路线</div><span class="sec-hint">已检测 · 42 ms</span></div>
+          <div class="proxy-box">
+            <div class="proxy-main">
+              <span class="proto">HTTP</span>
+              <div><strong>洛杉矶住宅 · 主线路</strong><small>127.0.0.1:58750 · 凭据已加密保存</small></div>
+              <span class="spacer"></span>
+              <span class="proxy-status"><i></i>出口洛杉矶 · 美国</span>
+              <button class="btn-icon" style="width:26px;height:26px"><svg class="ico" style="width:12px;height:12px"><use href="#i-chevron"/></svg></button>
+            </div>
+            <div class="route-flow">
+              <span class="route-step done"><i class="nd"></i>代理节点</span><span class="line"></span>
+              <span class="route-step done"><i class="nd"></i>洛杉矶 <small>US · California</small></span><span class="line"></span>
+              <span class="route-step done"><i class="nd"></i>空间对齐</span>
+            </div>
+            <div class="align-strip">
+              <svg class="ico"><use href="#i-check"/></svg><b>已按出口地区匹配</b><span>English (US) · America/Los_Angeles · 34.0522, −118.2437</span><span class="mono">AUTO</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="sec-head"><div class="sec-title"><span class="sn">03.2</span>地区与语言</div><span class="sec-hint">与代理出口保持一致</span></div>
+          <div class="field-grid">
+            <div class="field"><label>时区 · Time zone</label><div class="value"><span class="mono">America/Los_Angeles · UTC−8</span><svg class="ico"><use href="#i-chevron"/></svg></div></div>
+            <div class="field"><label>语言 · Language</label><div class="value"><span>English (US) · en-US</span><svg class="ico"><use href="#i-chevron"/></svg></div></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="sec-head"><div class="sec-title"><span class="sn">03.3</span>隐私与噪声</div><span class="sec-hint">按空间独立生效</span></div>
+          <div class="privacy-grid">
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-layers"/></svg></span><div class="tx"><strong>Canvas 噪声</strong><small>像素级微扰动，稳定于当前种子</small></div><span class="switch on"></span></div>
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-monitor"/></svg></span><div class="tx"><strong>WebGL 伪装</strong><small>NVIDIA GeForce RTX 3060</small></div><span class="switch on"></span></div>
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-sparkles"/></svg></span><div class="tx"><strong>Audio 噪声</strong><small>音频指纹微扰动</small></div><span class="switch on"></span></div>
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-shield"/></svg></span><div class="tx"><strong>WebRTC 防泄漏</strong><small>仅代理模式 · 不暴露本机 UDP</small></div><span class="switch on"></span></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="sec-head"><div class="sec-title"><span class="sn">03.4</span>位置与追踪</div><span class="sec-hint">跟随出口地区</span></div>
+          <div class="privacy-grid">
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-globe"/></svg></span><div class="tx"><strong>地理位置模拟</strong><small>洛杉矶 · 34.0522, −118.2437</small></div><span class="switch on"></span></div>
+            <div class="toggle-row"><span class="ic"><svg class="ico"><use href="#i-shield"/></svg></span><div class="tx"><strong>阻止常见追踪器</strong><small>广告、分析与跨站追踪脚本</small></div><span class="switch on"></span></div>
+          </div>
+        </section>
+
+        <div class="form-foot"><svg class="ico"><use href="#i-shield"/></svg><span>仅保存在本机。保存后，新配置会在下次启动该空间时生效；已打开的窗口不会丢失当前页面。</span></div>
+      </div>
+    </main>
+
+    <aside class="preview-rail">
+      <div class="preview-head"><span class="eyebrow">Live Passport / 实时预览</span><span class="live"><span class="pulse"></span>同步中</span></div>
+      <div class="preview-card">
+        <div class="pc-top">
+          <span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span>
+          <div class="pc-name"><h3>未命名空间</h3><small>未分组 · 创建后生效</small><div class="pc-badges"><span class="chip chip-lime"><span class="cd"></span>Windows 11</span><span class="chip">Chrome 156</span></div></div>
+        </div>
+        <div class="pc-score">
+          <div class="ring"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="25.5" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="31" cy="31" r="25.5" fill="none" stroke="url(#pcRing)" stroke-width="4" stroke-linecap="round" stroke-dasharray="160.2" stroke-dashoffset="0"/><defs><linearGradient id="pcRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7ff87"/><stop offset=".6" stop-color="#5fe6ce"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs></svg><strong>100</strong></div>
+          <div class="pc-score-copy"><strong>空间配置健康</strong><small>8 / 8 项检查通过 · 可随时在自检页复测</small></div>
+        </div>
+        <div class="checks">
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>UA 与系统一致</span><em>Windows 11</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>平台标识一致</span><em>Win32</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>时区与语言协调</span><em>UTC−8</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>Canvas 噪声</span><em>已启用</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>WebGL 伪装</span><em>RTX 3060</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>Audio 噪声</span><em>已启用</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>WebRTC 防泄漏</span><em>仅代理</em></div>
+          <div class="check-row"><span class="ck"><svg class="ico"><use href="#i-check"/></svg></span><span>代理地区与指纹一致</span><em>洛杉矶</em></div>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-head"><span>本次变更 / Diff</span><span class="mono">03 CHANGES</span></div>
+        <div class="change-row"><span>语言</span><span class="diff"><s>zh-CN</s> → <b>en-US</b></span></div>
+        <div class="change-row"><span>时区</span><span class="diff"><s>上海</s> → <b>洛杉矶</b></span></div>
+        <div class="change-row"><span>地理位置</span><span class="diff"><s>关闭</s> → <b>已启用</b></span></div>
+      </div>
+      <div class="preview-foot"><b>这不是“匿名保证”，而是可核对的状态。</b>健康评分只检查当前空间配置是否自洽；实际访问结果仍取决于代理质量、目标站点策略与使用方式。<span class="mono">SEED · AFB600</span></div>
+    </aside>
+  </div>
+</section>
+
+
+<!-- ================================= BROWSER ================================ -->
+<section class="screen" id="newtab">
+  <header class="btabs">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="btab"><span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span><span>新标签页</span><span class="x">×</span></div>
+    <div class="bplus"><svg class="ico"><use href="#i-plus"/></svg></div>
+    <div class="env-switch"><span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span><span>北美独立站 · 主理人</span><svg class="ico"><use href="#i-chevron"/></svg></div>
+  </header>
+  <div class="btoolbar">
+    <span class="nav-btn dim"><svg class="ico"><use href="#i-arrow-left"/></svg></span>
+    <span class="nav-btn dim"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+    <span class="nav-btn"><svg class="ico"><use href="#i-refresh"/></svg></span>
+    <span class="nav-btn"><svg class="ico"><use href="#i-home"/></svg></span>
+    <div class="address">
+      <span class="shield"><svg class="ico"><use href="#i-shield"/></svg>安全空间</span>
+      <span class="ph">搜索，或输入网址</span>
+      <span class="kbd">⌘ L</span>
+    </div>
+    <span class="nav-btn"><svg class="ico"><use href="#i-star"/></svg></span>
+    <span class="nav-btn"><svg class="ico"><use href="#i-download"/></svg></span>
+    <span class="nav-btn"><svg class="ico"><use href="#i-more"/></svg></span>
+    <div class="env-accent"></div>
+  </div>
+
+  <main class="launchpad">
+    <svg class="lp-bg" viewBox="0 0 1440 810" fill="none" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="lpCoreA" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4de2cf" stop-opacity=".13"/><stop offset="1" stop-color="#4de2cf" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lpCoreB" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9d8cff" stop-opacity=".10"/><stop offset="1" stop-color="#9d8cff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="1140" cy="138" r="260" fill="url(#lpCoreA)"/>
+      <circle cx="240" cy="690" r="280" fill="url(#lpCoreB)"/>
+      <g transform="translate(1140 138) rotate(-16)" stroke="#9fb8d6" stroke-opacity=".12">
+        <ellipse rx="520" ry="204" stroke-dasharray="2 8"/><ellipse rx="392" ry="152"/><ellipse rx="262" ry="100" stroke-dasharray="1 6"/>
+      </g>
+      <g transform="translate(240 690) rotate(-14)" stroke="#9fb8d6" stroke-opacity=".08">
+        <ellipse rx="430" ry="164" stroke-dasharray="2 8"/><ellipse rx="300" ry="112"/>
+      </g>
+      <g fill="#4de2cf" fill-opacity=".45"><circle cx="1098" cy="72" r="1.8"/><circle cx="1320" cy="242" r="1.4"/><circle cx="984" cy="262" r="1.3"/><circle cx="204" cy="610" r="1.6"/><circle cx="360" cy="752" r="1.3"/></g>
+      <g fill="#9fb8d6" fill-opacity=".16"><circle cx="130" cy="120" r="1"/><circle cx="1350" cy="500" r="1"/><circle cx="80" cy="420" r="1"/><circle cx="1240" cy="660" r="1"/></g>
+    </svg>
+    <div class="lp-top"><span class="sigil lime"><svg><use href="#i-sigil-a"/></svg></span>Safe Space<b>北美独立站 · 主理人</b></div>
+    <div class="lp-date">12 月 27 日 · 星期日 · 21:29</div>
+    <div class="lp-main">
+      <div class="lp-kicker"><i></i>Launchpad / 今日起点</div>
+      <h1>下午好，<em>主理人</em>。</h1>
+      <p class="lp-sub">在独立、干净的空间里，继续今天的工作。</p>
+      <div class="lp-search">
+        <svg class="ico"><use href="#i-search"/></svg><span class="ph">搜索，或输入网址</span>
+        <span class="engine"><span class="gdot">G</span>Google<svg class="ico"><use href="#i-chevron"/></svg></span>
+        <span class="go"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+      </div>
+      <div class="lp-hint">输入关键词搜索，或直接输入完整网址</div>
+      <div class="favs">
+        <div class="fav"><span class="fi g">G</span><div><strong>GitHub</strong><small>github.com</small></div></div>
+        <div class="fav"><span class="fi b">百</span><div><strong>百度</strong><small>baidu.com</small></div></div>
+        <div class="fav"><span class="fi c">知</span><div><strong>知乎</strong><small>zhihu.com</small></div></div>
+        <div class="fav"><span class="fi d">哔</span><div><strong>哔哩哔哩</strong><small>bilibili.com</small></div></div>
+        <div class="fav"><span class="fi e">Y</span><div><strong>YouTube</strong><small>youtube.com</small></div></div>
+        <div class="fav"><span class="fi g">X</span><div><strong>X</strong><small>x.com</small></div></div>
+        <div class="fav"><span class="fi c">M</span><div><strong>Gmail</strong><small>mail.google.com</small></div></div>
+        <div class="fav"><span class="fi b">淘</span><div><strong>淘宝</strong><small>taobao.com</small></div></div>
+      </div>
+    </div>
+    <div class="lp-identity"><span><svg class="ico"><use href="#i-shield"/></svg><b>安全空间</b></span><i></i><span>Windows 11 · Chrome 156</span><i></i><span>Los Angeles <b class="mono">21:29</b></span><i></i><span>出口 <b>直连</b></span><i></i><span>WebRTC <b>仅代理</b></span><i></i><span class="mono">Seed AFB600</span></div>
+  </main>
+</section>
+
+<script>
+function showScreen(){var name=(location.hash||'#dashboard').slice(1);var found=false;document.querySelectorAll('.screen').forEach(function(s){var on=s.id===name;if(on)found=true;s.classList.toggle('active',on);});if(!found){document.getElementById('dashboard').classList.add('active');}}
+window.addEventListener('hashchange',showScreen);showScreen();
+</script>
+</body>
+</html>
